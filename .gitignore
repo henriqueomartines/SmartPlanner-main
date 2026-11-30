@@ -1,0 +1,28 @@
+# --- LGPD: bancos e exportações contêm dados pessoais e NUNCA devem ir para o repositório ---
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+smartplanner-*.json
+smartplanner-*.ics
+smartplanner-codigos-de-recuperacao*.txt
+
+# --- Dependências e artefatos ---
+node_modules/
+coverage/
+*.log
+npm-debug.log*
+
+# --- Segredos e configurações locais ---
+.env
+.env.*
+
+# --- Sistema operacional e editores ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

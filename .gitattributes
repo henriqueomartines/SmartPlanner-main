@@ -1,0 +1,12 @@
+# Quebras de linha normalizadas (LF no repositório; o Git converte no checkout do Windows)
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF
+*.bat text eol=crlf
+
+# Binários
+*.png binary
+*.ico binary
+*.woff2 binary
+*.ttf binary
+*.db binary

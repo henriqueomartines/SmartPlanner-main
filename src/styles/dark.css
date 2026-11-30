@@ -1,0 +1,265 @@
+/* =============================================================================
+ * SmartPlanner — Modo Noturno
+ *
+ * Princípios:
+ *  - Superfícies em camadas (fundo → card → elevado), sem branco puro e sem preto puro;
+ *  - Selos e botões coloridos viram "tons" translúcidos com texto claro, em vez de blocos claros;
+ *  - Usa as mesmas variáveis de cor dos modos de daltonismo (accessibility.css), então os
+ *    dois recursos funcionam juntos;
+ *  - Contraste de texto ≥ 4,5:1 (WCAG 1.4.3).
+ *
+ * A classe .dark-theme é aplicada no <html> (antes da pintura, sem "piscar") e no <body>.
+ * =========================================================================== */
+
+html.dark-theme {
+    color-scheme: dark;
+
+    --d-bg: #0b1120;
+    --d-surface: #131c2e;
+    --d-surface-glass: rgba(19, 28, 46, 0.86);
+    --d-surface-2: #1a2539;
+    --d-surface-3: #23304a;
+    --d-border: #26334a;
+    --d-border-strong: #35455f;
+    --d-text: #e6edf6;
+    --d-text-2: #b9c5d6;
+    --d-text-muted: #8b9ab2;
+
+    /* Azul da marca (não muda nos modos de daltonismo). */
+    --d-brand-rgb: 59 130 246;
+    --d-brand-text: #93c5fd;
+}
+
+/* -------- Fundo e superfícies -------- */
+html.dark-theme body {
+    background-color: var(--d-bg);
+    background-image:
+        radial-gradient(at 12% 0%, rgba(59, 130, 246, 0.10) 0px, transparent 50%),
+        radial-gradient(at 88% 4%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+    color: var(--d-text);
+}
+
+html.dark-theme header {
+    background-color: var(--d-surface-glass);
+    border-color: var(--d-border);
+}
+
+html.dark-theme .surface-card,
+html.dark-theme .bg-white,
+html.dark-theme .bg-white\/95,
+html.dark-theme .bg-white\/90 {
+    background-color: var(--d-surface);
+}
+html.dark-theme .bg-white\/85 { background-color: var(--d-surface-glass); }
+
+html.dark-theme .bg-slate-50,
+html.dark-theme .bg-slate-50\/50,
+html.dark-theme .bg-slate-50\/60,
+html.dark-theme .bg-slate-50\/70 {
+    background-color: var(--d-surface-2);
+}
+html.dark-theme .bg-slate-100 { background-color: var(--d-surface-3); }
+html.dark-theme .bg-slate-200,
+html.dark-theme .bg-slate-200\/80 { background-color: var(--d-surface-3); }
+/* Elementos escuros "de propósito" (botão Adicionar, fórmula, toasts) ficam um degrau acima do card. */
+html.dark-theme .bg-slate-900 { background-color: #263553; }
+
+html.dark-theme .hover\:bg-slate-50:hover,
+html.dark-theme .hover\:bg-slate-100:hover { background-color: var(--d-surface-3); }
+html.dark-theme .hover\:bg-slate-200:hover { background-color: #2c3b57; }
+
+/* -------- Bordas e divisores -------- */
+html.dark-theme .border-slate-100,
+html.dark-theme .border-slate-200,
+html.dark-theme .border-slate-200\/60,
+html.dark-theme .border-slate-200\/70,
+html.dark-theme .border-slate-200\/80,
+html.dark-theme .border-slate-200\/90 {
+    border-color: var(--d-border);
+}
+html.dark-theme .border-slate-300 { border-color: var(--d-border-strong); }
+
+/* -------- Texto -------- */
+html.dark-theme .text-slate-950,
+html.dark-theme .text-slate-900,
+html.dark-theme .text-slate-800,
+html.dark-theme .hover\:text-slate-900:hover,
+html.dark-theme .hover\:text-slate-800:hover {
+    color: var(--d-text);
+}
+html.dark-theme .text-slate-700,
+html.dark-theme .text-slate-600,
+html.dark-theme .hover\:text-slate-700:hover,
+html.dark-theme .hover\:text-slate-600:hover {
+    color: var(--d-text-2);
+}
+html.dark-theme .text-slate-500,
+html.dark-theme .text-slate-400 {
+    color: var(--d-text-muted);
+}
+html.dark-theme .placeholder-slate-400::placeholder,
+html.dark-theme input::placeholder,
+html.dark-theme textarea::placeholder {
+    color: #6f7f99;
+}
+
+/* -------- Campos de formulário -------- */
+html.dark-theme input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark-theme select,
+html.dark-theme textarea {
+    background-color: var(--d-surface-2);
+    border-color: var(--d-border-strong);
+    color: var(--d-text);
+}
+html.dark-theme input:focus,
+html.dark-theme select:focus,
+html.dark-theme textarea:focus {
+    border-color: rgb(var(--d-brand-rgb) / 0.7);
+}
+html.dark-theme option { background-color: var(--d-surface); color: var(--d-text); }
+html.dark-theme input[type="checkbox"] { accent-color: #3b82f6; }
+html.dark-theme input[type="range"] { accent-color: #818cf8; }
+
+/* -------- Tons coloridos (selos, abas ativas, avisos) --------
+ * Fundo claro → cor translúcida; borda clara → cor a 40%; texto escuro → tom claro. */
+
+/* Marca (azul) */
+html.dark-theme .bg-brand-50 { background-color: rgb(var(--d-brand-rgb) / 0.16); }
+html.dark-theme .border-brand-300,
+html.dark-theme .border-brand-400 { border-color: rgb(var(--d-brand-rgb) / 0.45); }
+html.dark-theme .text-brand-600,
+html.dark-theme .text-brand-700,
+html.dark-theme .hover\:text-brand-700:hover { color: var(--d-brand-text); }
+
+/* Índigo / Rosa / Esmeralda / Âmbar — usam as variáveis dos modos de daltonismo */
+html.dark-theme .bg-indigo-50,
+html.dark-theme .bg-indigo-50\/50,
+html.dark-theme .bg-indigo-100 { background-color: rgb(var(--c-indigo-500) / 0.16); }
+html.dark-theme .border-indigo-200,
+html.dark-theme .border-indigo-200\/70,
+html.dark-theme .border-indigo-200\/80,
+html.dark-theme .border-indigo-300 { border-color: rgb(var(--c-indigo-400) / 0.40); }
+html.dark-theme .text-indigo-600,
+html.dark-theme .text-indigo-700,
+html.dark-theme .text-indigo-800,
+html.dark-theme .text-indigo-900 { color: rgb(var(--c-indigo-300)); }
+
+html.dark-theme .bg-rose-50,
+html.dark-theme .bg-rose-50\/60,
+html.dark-theme .bg-rose-100 { background-color: rgb(var(--c-rose-500) / 0.14); }
+html.dark-theme .hover\:bg-rose-50:hover,
+html.dark-theme .hover\:bg-rose-100:hover { background-color: rgb(var(--c-rose-500) / 0.24); }
+html.dark-theme .border-rose-200,
+html.dark-theme .border-rose-300,
+html.dark-theme .hover\:border-rose-200:hover { border-color: rgb(var(--c-rose-400) / 0.40); }
+html.dark-theme .text-rose-600,
+html.dark-theme .text-rose-700,
+html.dark-theme .text-rose-800,
+html.dark-theme .text-rose-900,
+html.dark-theme .hover\:text-rose-600:hover { color: rgb(var(--c-rose-300)); }
+html.dark-theme .text-rose-900\/80 { color: rgb(var(--c-rose-200) / 0.85); }
+
+html.dark-theme .bg-emerald-50 { background-color: rgb(var(--c-emerald-500) / 0.14); }
+html.dark-theme .hover\:bg-emerald-100:hover { background-color: rgb(var(--c-emerald-500) / 0.24); }
+html.dark-theme .border-emerald-200 { border-color: rgb(var(--c-emerald-400) / 0.40); }
+html.dark-theme .text-emerald-600,
+html.dark-theme .text-emerald-700,
+html.dark-theme .hover\:text-emerald-700:hover { color: rgb(var(--c-emerald-300)); }
+
+html.dark-theme .bg-amber-50,
+html.dark-theme .bg-amber-50\/60,
+html.dark-theme .bg-amber-100 { background-color: rgb(var(--c-amber-500) / 0.13); }
+html.dark-theme .border-amber-200,
+html.dark-theme .border-amber-200\/80,
+html.dark-theme .border-amber-300 { border-color: rgb(var(--c-amber-400) / 0.40); }
+html.dark-theme .text-amber-700,
+html.dark-theme .text-amber-800,
+html.dark-theme .text-amber-900 { color: rgb(var(--c-amber-300)); }
+html.dark-theme .text-amber-600 { color: rgb(var(--c-amber-400)); }
+
+/* Ciano (patente Platina) */
+html.dark-theme .bg-cyan-100 { background-color: rgba(6, 182, 212, 0.16); }
+html.dark-theme .border-cyan-300 { border-color: rgba(34, 211, 238, 0.40); }
+html.dark-theme .text-cyan-800 { color: #67e8f9; }
+
+/* Pílula de XP do cabeçalho (gradiente claro → gradiente translúcido) */
+html.dark-theme #headerRankPill {
+    background-image: linear-gradient(90deg, rgb(var(--c-indigo-500) / 0.18), rgba(168, 85, 247, 0.16));
+    border-color: rgb(var(--c-indigo-400) / 0.35);
+}
+html.dark-theme #headerRankPill:hover {
+    background-image: linear-gradient(90deg, rgb(var(--c-indigo-500) / 0.28), rgba(168, 85, 247, 0.24));
+}
+
+/* -------- Componentes específicos -------- */
+html.dark-theme .task-row:hover {
+    border-color: rgb(var(--d-brand-rgb) / 0.45);
+    box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.6);
+}
+html.dark-theme .kpi-glow-card:hover {
+    box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.65);
+}
+html.dark-theme .leaderboard-user-row {
+    background: linear-gradient(90deg, rgb(var(--d-brand-rgb) / 0.16) 0%, rgb(var(--c-indigo-500) / 0.08) 100%);
+    border-color: rgb(var(--d-brand-rgb) / 0.5) !important;
+    box-shadow: none;
+}
+html.dark-theme ::-webkit-scrollbar-thumb { background: var(--d-border-strong); }
+html.dark-theme .shadow-sm,
+html.dark-theme .shadow-xl,
+html.dark-theme .shadow-lg {
+    --tw-shadow-color: rgba(0, 0, 0, 0.55);
+}
+/* Fundo escurecido dos modais um pouco mais denso no tema escuro. */
+html.dark-theme .bg-slate-900\/50 { background-color: rgba(2, 6, 15, 0.66); }
+html.dark-theme .bg-slate-900\/70 { background-color: rgba(2, 6, 15, 0.80); }
+
+/* Navegação, filtros e conquistas */
+html.dark-theme .nav-btn,
+html.dark-theme .cat-pill-btn { color: var(--d-text-2); }
+html.dark-theme .nav-btn:hover,
+html.dark-theme .cat-pill-btn:hover { background-color: var(--d-surface-3); }
+html.dark-theme .nav-btn-active,
+html.dark-theme .nav-btn-active:hover {
+    color: var(--d-brand-text);
+    background-color: rgb(var(--d-brand-rgb) / 0.16);
+}
+html.dark-theme .cat-pill-active,
+html.dark-theme .cat-pill-active:hover {
+    background-color: #e6edf6;
+    color: #0b1120;
+}
+html.dark-theme .bg-slate-800 { background-color: #0b1120; }
+
+/* Tela de entrada */
+html.dark-theme .auth-screen {
+    background-color: var(--d-bg);
+    background-image:
+        radial-gradient(at 15% 10%, rgba(59, 130, 246, 0.14) 0px, transparent 50%),
+        radial-gradient(at 85% 90%, rgba(139, 92, 246, 0.12) 0px, transparent 50%);
+}
+html.dark-theme .auth-tab { color: var(--d-text-2); }
+html.dark-theme .auth-tab:hover { color: var(--d-text); }
+html.dark-theme .auth-tab-active,
+html.dark-theme .auth-tab-active:hover {
+    background-color: var(--d-surface);
+    color: var(--d-brand-text);
+    box-shadow: none;
+}
+html.dark-theme .pw-rule { color: var(--d-text-muted); }
+html.dark-theme .pw-rule-ok { color: rgb(var(--c-emerald-300)); }
+
+/* Painel de acessibilidade: opção selecionada */
+html.dark-theme .a11y-option[aria-pressed="true"],
+html.dark-theme .a11y-option[aria-checked="true"] {
+    background-color: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+}
+html.dark-theme .a11y-swatch { border-color: rgba(255, 255, 255, 0.25); }
+
+/* Foco visível com cor adequada ao fundo escuro */
+html.dark-theme :focus-visible { outline-color: #fbbf24 !important; }
+
+/* O alto contraste continua tendo prioridade sobre o tema escuro. */
+html.a11y-contrast.dark-theme body { background: #000000 !important; }

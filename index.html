@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Agenda inteligente determinística para estudantes: priorização (RN-01), Matriz de Eisenhower, time-blocking e planos de estudo, 100% offline.">
+    <meta name="theme-color" content="#2563eb">
+    <title>SmartPlanner — Agenda Inteligente & Ranking XP</title>
+    <!-- O manifesto do PWA é inserido por src/ui/app.js apenas em http(s): navegadores bloqueiam em file:// -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <!--
+        Tudo é servido localmente: nenhuma requisição a CDNs de terceiros (LGPD Art. 6º, III e
+        Art. 33) e funcionamento 100% offline (RNF-03). O CSS do Tailwind é compilado
+        (npm run build:css) e não há scripts nem estilos inline (CSP estrita).
+    -->
+    <link rel="stylesheet" href="vendor/tailwind/app.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/accessibility.css">
+    <link rel="stylesheet" href="src/styles/dark.css">
+    <!-- Acessibilidade e tema aplicados antes da primeira pintura (sem "piscar"). -->
+    <script src="src/ui/accessibility.js"></script>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+    <a href="#conteudo" class="skip-link" data-action="skipToContent">Pular para o conteúdo [Alt+1]</a>
+    <div id="a11yLiveRegion" class="sr-only-a11y" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="a11yAlertRegion" class="sr-only-a11y" role="alert" aria-live="assertive" aria-atomic="true"></div>
+    <noscript>
+        <div class="p-4 m-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+            O SmartPlanner precisa de JavaScript habilitado para funcionar.
+        </div>
+    </noscript>
+
+    <!-- ======================================================================= -->
+    <!-- CABEÇALHO                                                               -->
+    <!-- ======================================================================= -->
+    <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-wrap justify-between items-center gap-3 py-2.5">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-bolt-lightning text-sm"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base text-slate-900 tracking-tight">SmartPlanner</span>
+                        <button type="button" id="persistenceBadge" data-action="openSyncStatus"
+                            class="inline-flex items-center gap-1 text-[10px] text-slate-500 font-medium px-1.5 py-0.5 rounded-md hover:bg-slate-100">
+                            Carregando…
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" data-action="switchTab" data-tab="ranking" id="headerRankPill"
+                        class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition"
+                        title="Ver seu Ranking e Conquistas de XP">
+                        <i class="fa-solid fa-trophy text-amber-500"></i>
+                        <span id="headerRankTitle">Bronze</span>
+                        <span class="text-indigo-300" aria-hidden="true">•</span>
+                        <span id="headerXpValue" class="font-mono-code text-indigo-700">0 XP</span>
+                    </button>
+
+                    <button type="button" id="undoActionBtn" data-action="undoLastAction" disabled
+                        class="p-2 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition disabled:opacity-30 disabled:cursor-not-allowed"
+                        title="Nada para desfazer (Ctrl+Z)" aria-label="Nada para desfazer">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+
+                    <button type="button" id="themeToggleBtn" data-action="toggleDarkMode" aria-pressed="false"
+                        class="p-2 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" title="Alternar tema claro/escuro" aria-label="Tema escuro">
+                        <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+                    </button>
+
+                    <button type="button" id="a11yOpenBtn" data-action="a11yOpen" aria-haspopup="dialog"
+                        class="p-2 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition flex items-center gap-1"
+                        title="Acessibilidade: contraste, tamanho do texto e daltonismo (Alt+4)" aria-label="Abrir opções de acessibilidade">
+                        <i class="fa-solid fa-universal-access text-sm"></i>
+                        <span class="hidden lg:inline font-semibold">Acessibilidade</span>
+                    </button>
+
+                    <button type="button" id="accountBtn" data-action="openAccountModal" aria-haspopup="dialog"
+                        class="hidden p-2 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition items-center gap-1.5"
+                        title="Minha conta: senha, códigos de recuperação e sair">
+                        <i class="fa-solid fa-circle-user text-sm"></i>
+                        <span id="accountBtnName" class="hidden md:inline font-semibold max-w-[8rem] truncate">Conta</span>
+                    </button>
+
+                    <button type="button" data-action="openHelpModal" aria-haspopup="dialog"
+                        class="p-2 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" title="Atalhos e Ajuda (?)" aria-label="Atalhos e ajuda">
+                        <i class="fa-regular fa-circle-question"></i>
+                    </button>
+
+                    <div class="h-4 w-px bg-slate-200 mx-0.5" aria-hidden="true"></div>
+
+                    <button type="button" data-action="switchTab" data-tab="schedule"
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Horários do dia (Atalho: O organiza)">
+                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>
+                        <span class="hidden md:inline">Horários</span>
+                    </button>
+
+                    <button type="button" data-action="openNewTaskModal" aria-haspopup="dialog"
+                        class="bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" title="Nova Atividade (Atalho: N)">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Nova Atividade</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================= -->
+    <!-- CORPO                                                                   -->
+    <!-- ======================================================================= -->
+    <div class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-6">
+
+        <aside class="w-full md:w-60 flex-shrink-0 space-y-4" aria-label="Painel lateral">
+
+            <!-- Patente / XP -->
+            <button type="button" data-action="switchTab" data-tab="ranking"
+                class="w-full text-left cursor-pointer bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-4 rounded-2xl shadow-lg border border-indigo-500/20 relative overflow-hidden transition hover:-translate-y-0.5"
+                aria-label="Abrir Ranking e Conquistas">
+                <span class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-indigo-500/15 blur-xl pointer-events-none" aria-hidden="true"></span>
+                <span class="flex items-center gap-3">
+                    <span id="sidebarRankIconBox" class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-700 to-amber-500 flex items-center justify-center text-white text-lg font-bold shadow-md rank-badge-glow flex-shrink-0">
+                        <i id="sidebarRankIcon" class="fa-solid fa-seedling"></i>
+                    </span>
+                    <span class="min-w-0 flex-1 block">
+                        <span class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-300" id="sidebarLevelBadge">Nível 1</span>
+                            <span class="text-[10px] font-semibold bg-white/10 px-2 py-0.5 rounded-full text-amber-300" id="sidebarLeaderboardPos">#6 no Ranking</span>
+                        </span>
+                        <span class="block text-sm font-extrabold text-white truncate mt-0.5" id="sidebarRankName">Bronze • Iniciante</span>
+                    </span>
+                </span>
+                <span class="block mt-3">
+                    <span class="flex justify-between text-[11px] font-mono-code text-slate-300 mb-1">
+                        <span id="sidebarCurrentXp">0 XP</span>
+                        <span id="sidebarNextXp" class="text-indigo-300">Meta: 250 XP</span>
+                    </span>
+                    <span id="sidebarXpTrack" class="block w-full h-2 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/80"
+                        role="progressbar" aria-label="Progresso para o próximo elo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span id="sidebarXpBar" class="block h-full rounded-full xp-bar-fill w-0" data-progress="0"></span>
+                    </span>
+                </span>
+            </button>
+
+            <!-- Navegação -->
+            <nav id="menu-principal" tabindex="-1" aria-label="Menu principal" class="surface-card bg-white/90 p-2 rounded-2xl border border-slate-200/80 space-y-0.5">
+                <button type="button" data-action="switchTab" data-tab="dashboard" class="nav-btn nav-btn-active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition" aria-current="page">
+                    <i class="fa-solid fa-check-double w-4 text-center"></i><span>Atividades</span>
+                </button>
+                <button type="button" data-action="switchTab" data-tab="ranking" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition">
+                    <span class="flex items-center gap-3"><i class="fa-solid fa-trophy w-4 text-center text-amber-500"></i><span>Ranking & Conquistas</span></span>
+                    <span id="navRankingPosBadge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md">#6</span>
+                </button>
+                <button type="button" data-action="switchTab" data-tab="schedule" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition">
+                    <i class="fa-regular fa-calendar w-4 text-center"></i><span>Horários do Dia</span>
+                </button>
+                <button type="button" data-action="switchTab" data-tab="matrix" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition">
+                    <i class="fa-solid fa-border-all w-4 text-center"></i><span>Matriz Eisenhower</span>
+                </button>
+                <button type="button" data-action="switchTab" data-tab="study-generator" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition">
+                    <i class="fa-solid fa-graduation-cap w-4 text-center"></i><span>Planos de Estudo</span>
+                </button>
+                <button type="button" data-action="switchTab" data-tab="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition">
+                    <i class="fa-solid fa-chart-simple w-4 text-center"></i><span>Estatísticas</span>
+                </button>
+                <button type="button" data-action="switchTab" data-tab="academic-docs" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition">
+                    <i class="fa-solid fa-book w-4 text-center"></i><span>Documentação</span>
+                </button>
+            </nav>
+
+            <!-- Cronômetro & Foco -->
+            <section class="surface-card bg-white/90 p-3.5 rounded-2xl border border-slate-200/80 space-y-3" aria-labelledby="timerTitle">
+                <div class="flex items-center justify-between">
+                    <h2 id="timerTitle" class="text-[11px] font-semibold text-slate-500"><i class="fa-solid fa-stopwatch text-brand-600 mr-1"></i>Cronômetro (+XP)</h2>
+                    <button type="button" data-action="resetFocusTimer" class="text-[11px] text-slate-500 hover:text-slate-700 p-1" title="Reiniciar" aria-label="Reiniciar cronômetro de foco">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/60">
+                    <div class="min-w-0">
+                        <div id="focusTimerDisplay" class="font-mono-code text-lg font-bold text-slate-900" role="timer" aria-live="off">25:00</div>
+                        <p id="focusTimerTaskTitle" class="text-[10px] text-slate-500 truncate max-w-[115px]">Sem tarefa ativa</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" id="focusTimerToggleBtn" data-action="toggleFocusTimer" aria-label="Iniciar cronômetro de foco" aria-pressed="false"
+                            class="bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button type="button" data-action="completeFocusSession" title="Concluir sessão e registrar os minutos focados" aria-label="Concluir sessão de foco e registrar os minutos"
+                            class="bg-slate-200/80 hover:bg-emerald-100 text-slate-600 hover:text-emerald-700 text-[11px] px-2 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="focusTimerTrack" class="w-full h-1 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-label="Progresso da sessão de foco" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="focusTimerProgressBar" class="h-full bg-brand-600 transition-all w-0"></div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 space-y-2">
+                    <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-600">
+                        <input type="checkbox" id="focusBonusToggle" data-change="toggleFocusBonus" class="mt-0.5 rounded text-brand-600">
+                        <span>Ajustar prioridade ao meu nível de foco <span class="block text-[10px] text-slate-500">Extensão opcional. Desligado = Equação (1) do artigo.</span></span>
+                    </label>
+                    <div id="energyBlock">
+                        <div class="flex items-center justify-between text-[11px] mb-1">
+                            <label for="energyRange" class="text-slate-500 font-medium">Nível de Foco</label>
+                            <span id="energyLabel" class="font-semibold text-indigo-600">80%</span>
+                        </div>
+                        <input type="range" id="energyRange" min="20" max="100" value="80" step="10"
+                            data-input="energyInput" data-change="energyCommit" class="w-full h-1.5 cursor-pointer">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Links Utilitários -->
+            <div class="px-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                <button type="button" data-action="exportJson" class="hover:text-slate-800 transition">Exportar JSON</button>
+                <span aria-hidden="true">•</span>
+                <button type="button" data-action="triggerImportJson" class="hover:text-slate-800 transition">Importar</button>
+                <span aria-hidden="true">•</span>
+                <button type="button" data-action="exportIcs" data-scope="all" class="hover:text-slate-800 transition">Exportar .ics</button>
+                <span aria-hidden="true">•</span>
+                <button type="button" data-action="resetDemo" class="hover:text-slate-800 transition">Restaurar Demo</button>
+                <span aria-hidden="true">•</span>
+                <button type="button" data-action="openPrivacyCenter" class="hover:text-slate-800 transition"><i class="fa-solid fa-shield-halved mr-0.5"></i>Privacidade (LGPD)</button>
+                <input type="file" id="importJsonInput" accept=".json,application/json" data-change="importFileChosen" class="hidden" aria-label="Arquivo JSON para importar">
+            </div>
+        </aside>
+
+        <main id="conteudo" tabindex="-1" class="flex-1 min-w-0 focus:outline-none">
+
+            <!-- =============================================================== -->
+            <!-- ABA 1: ATIVIDADES                                               -->
+            <!-- =============================================================== -->
+            <section id="tab-dashboard" class="tab-content space-y-5" aria-label="Atividades">
+                <h1 class="sr-only-a11y">Atividades</h1>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="surface-card kpi-glow-card bg-white/90 px-4 py-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] text-slate-500 font-medium">Concluídas Hoje</span>
+                            <div class="text-lg font-extrabold text-slate-900" id="metricCompleted">0 de 0</div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl" id="metricCompletedSub">0%</span>
+                    </div>
+                    <div class="surface-card kpi-glow-card bg-white/90 px-4 py-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] text-slate-500 font-medium">XP Disponível na Fila</span>
+                            <div class="text-lg font-extrabold text-indigo-600 font-mono-code" id="metricPendingXp">+0 XP</div>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500 text-right" id="metricPlanned">0h</span>
+                    </div>
+                    <div class="surface-card kpi-glow-card bg-white/90 px-4 py-3.5 rounded-2xl border border-slate-200/80 flex items-center justify-between min-w-0">
+                        <div class="min-w-0 pr-2">
+                            <span class="text-[11px] text-slate-500 font-medium">Foco Principal</span>
+                            <div class="text-xs font-bold text-slate-900 truncate" id="metricTopPriority">-</div>
+                        </div>
+                        <span class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg flex-shrink-0" id="metricTopPrioritySub">-</span>
+                    </div>
+                </div>
+
+                <!-- Captura Rápida (RN-06) -->
+                <div class="surface-card bg-white/90 rounded-2xl border border-slate-200/80 p-2.5 focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 transition">
+                    <form data-submit="submitQuickTask" class="flex items-center gap-2" autocomplete="off">
+                        <div class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center flex-shrink-0 ml-1" aria-hidden="true">
+                            <i class="fa-solid fa-bolt text-xs"></i>
+                        </div>
+                        <input type="text" id="naturalInput" maxlength="200" data-input="quickInputPreview"
+                            aria-label="Adicionar atividade rápida em linguagem natural" aria-describedby="quickAddPreview"
+                            placeholder="Adicionar atividade rápida... (Ex: Estudar prova de Cálculo por 90min às 14:00)"
+                            class="flex-1 min-w-0 text-xs bg-transparent border-none px-1 py-1.5 text-slate-800 placeholder-slate-400 focus:outline-none">
+                        <button type="submit" class="bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">Adicionar</button>
+                    </form>
+                    <div id="quickAddPreview" class="hidden px-2 pt-1.5" aria-live="polite"></div>
+                </div>
+
+                <!-- Lista -->
+                <div class="surface-card bg-white/90 rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Filtrar por categoria">
+                            <button type="button" data-action="setCategoryFilter" data-cat="all" aria-pressed="true" class="cat-pill-btn cat-pill-active text-xs px-3 py-1.5 rounded-xl transition">Todas</button>
+                            <button type="button" data-action="setCategoryFilter" data-cat="Acadêmico" aria-pressed="false" class="cat-pill-btn text-xs px-3 py-1.5 rounded-xl transition">Acadêmico</button>
+                            <button type="button" data-action="setCategoryFilter" data-cat="Trabalho" aria-pressed="false" class="cat-pill-btn text-xs px-3 py-1.5 rounded-xl transition">Trabalho</button>
+                            <button type="button" data-action="setCategoryFilter" data-cat="Pessoal" aria-pressed="false" class="cat-pill-btn text-xs px-3 py-1.5 rounded-xl transition">Pessoal</button>
+                            <button type="button" data-action="setCategoryFilter" data-cat="Geral" aria-pressed="false" class="cat-pill-btn text-xs px-3 py-1.5 rounded-xl transition">Geral</button>
+                            <span id="activeFilterBanner" class="hidden ml-1">
+                                <button type="button" data-action="clearAllFilters" class="text-[11px] text-rose-600 hover:underline px-1.5 py-0.5">Limpar filtros</button>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="search" id="searchTaskInput" data-input="filterChanged" aria-label="Buscar atividades (Alt+3)" placeholder="Buscar..."
+                                class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none w-36">
+                            <select id="filterStatus" data-change="filterChanged" aria-label="Filtrar por situação" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-600">
+                                <option value="all">Todas</option>
+                                <option value="pending">Pendentes</option>
+                                <option value="completed">Concluídas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="taskListContainer" class="space-y-2.5" aria-live="polite" aria-relevant="additions removals"></div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- ABA 2: RANKING & CONQUISTAS                                     -->
+            <!-- =============================================================== -->
+            <section id="tab-ranking" class="tab-content hidden space-y-5" aria-label="Ranking e conquistas">
+                <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-indigo-500/20 relative overflow-hidden">
+                    <div class="absolute right-6 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none" aria-hidden="true">
+                        <i class="fa-solid fa-trophy text-[130px]"></i>
+                    </div>
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                        <div class="flex items-center gap-4">
+                            <div id="rankingHeroIconBox" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-700 to-amber-500 flex items-center justify-center text-white text-3xl shadow-lg rank-badge-glow flex-shrink-0">
+                                <i id="rankingHeroIcon" class="fa-solid fa-seedling"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="rankingHeroLevel" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Nível 1</span>
+                                    <span id="rankingHeroStanding" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">#6 na Liga Acadêmica</span>
+                                </div>
+                                <h1 id="rankingHeroTitle" class="text-2xl font-extrabold mt-1">Bronze • Iniciante</h1>
+                                <p id="rankingHeroSubtitle" class="text-xs text-slate-300 mt-0.5">Complete atividades e subtarefas para ganhar XP e subir de patente!</p>
+                            </div>
+                        </div>
+                        <div class="sm:w-64 bg-white/5 p-4 rounded-xl border border-white/10">
+                            <div class="flex justify-between text-xs font-mono-code mb-1.5">
+                                <span id="rankingHeroCurrentXp" class="font-bold text-white">0 XP</span>
+                                <span id="rankingHeroNextXp" class="text-indigo-300">250 XP</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5" role="progressbar" aria-label="Progresso para o próximo elo" aria-valuemin="0" aria-valuemax="100">
+                                <div id="rankingHeroProgressBar" class="h-full rounded-full xp-bar-fill w-0" data-progress="0"></div>
+                            </div>
+                            <p id="rankingHeroNeededText" class="text-[11px] text-slate-300 mt-2 text-right"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+                    <div class="lg:col-span-3 surface-card bg-white/90 rounded-2xl border border-slate-200/80 p-5 space-y-3">
+                        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-ranking-star text-amber-500"></i> Ranking da Liga Acadêmica</h2>
+                                <p class="text-[11px] text-slate-500">Participantes fictícios para comparação. Nenhum dado seu é compartilhado.</p>
+                            </div>
+                            <span class="text-[11px] font-mono-code text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg font-semibold flex-shrink-0">Temporada Atual</span>
+                        </div>
+                        <ol id="leaderboardContainer" class="space-y-2"></ol>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-5">
+                        <div class="surface-card bg-white/90 rounded-2xl border border-slate-200/80 p-5 space-y-3">
+                            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5"><i class="fa-solid fa-medal text-indigo-600"></i> Medalhas & Bônus de XP</h2>
+                            <ul id="achievementsContainer" class="space-y-2"></ul>
+                        </div>
+                        <div class="surface-card bg-white/90 rounded-2xl border border-slate-200/80 p-5 space-y-2.5">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Elos do Sistema</h2>
+                            <ol id="ranksTierListContainer" class="space-y-1.5 text-xs"></ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- ABA 3: HORÁRIOS DO DIA (TIME-BLOCKING)                          -->
+            <!-- =============================================================== -->
+            <section id="tab-schedule" class="tab-content hidden space-y-4" aria-label="Horários do dia">
+                <div class="surface-card bg-white/90 p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h1 class="text-base font-bold text-slate-900">Horários do Dia</h1>
+                            <p class="text-xs text-slate-500">Distribuição automática das atividades nos intervalos livres (RN-02)</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-action="exportIcs" data-scope="day" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Exportar o dia para Google Agenda, Outlook ou Apple Calendário">
+                                <i class="fa-regular fa-calendar-plus"></i> Exportar dia (.ics)
+                            </button>
+                            <button type="button" data-action="runAutoSchedule" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Organizar Automaticamente
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Navegação entre dias -->
+                    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100" role="group" aria-label="Escolher dia">
+                        <button type="button" data-action="prevDay" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs" aria-label="Dia anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="timelineDayLabel" class="text-sm font-bold text-slate-900 min-w-[9.5rem] text-center" aria-live="polite">Hoje</span>
+                        <button type="button" data-action="nextDay" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs" aria-label="Próximo dia"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button type="button" id="timelineTodayBtn" data-action="goToday" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold disabled:opacity-40 disabled:cursor-default">Hoje</button>
+                        <label for="timelineDayInput" class="sr-only-a11y">Ir para a data</label>
+                        <input type="date" id="timelineDayInput" data-change="pickDay" class="ml-auto bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div>
+                            <label for="cfgWorkStart" class="block text-[11px] text-slate-500 mb-1">Início do expediente</label>
+                            <input type="time" id="cfgWorkStart" value="08:00" data-change="scheduleSettingChanged" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono-code">
+                        </div>
+                        <div>
+                            <label for="cfgWorkEnd" class="block text-[11px] text-slate-500 mb-1">Fim do expediente</label>
+                            <input type="time" id="cfgWorkEnd" value="18:00" data-change="scheduleSettingChanged" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono-code">
+                        </div>
+                        <div>
+                            <label for="cfgBufferMinutes" class="block text-[11px] text-slate-500 mb-1">Transição entre atividades</label>
+                            <select id="cfgBufferMinutes" data-change="scheduleSettingChanged" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                                <option value="0">Sem pausa</option>
+                                <option value="5">5 min</option>
+                                <option value="10" selected>10 min</option>
+                                <option value="15">15 min</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end pb-1.5">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="cfgLunchBreak" checked data-change="scheduleSettingChanged" class="rounded text-brand-600">
+                                <span id="cfgLunchLabel" class="text-xs text-slate-600">Pausa 12:00–13:00</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="unscheduledTasksBanner" class="hidden"></div>
+
+                <div class="surface-card bg-white/90 rounded-2xl border border-slate-200/80 p-4 sm:p-5">
+                    <div id="timelineContainer" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- ABA 4: MATRIZ DE EISENHOWER (RN-03)                             -->
+            <!-- =============================================================== -->
+            <section id="tab-matrix" class="tab-content hidden space-y-4" aria-label="Matriz de Eisenhower">
+                <div class="surface-card bg-white/90 p-4 sm:p-5 rounded-2xl border border-slate-200/80 flex items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-base font-bold text-slate-900">Matriz de Eisenhower</h1>
+                        <p class="text-xs text-slate-500">Clique em uma atividade para ajustar Urgência e Importância</p>
+                    </div>
+                    <span class="text-[11px] text-slate-500 font-mono-code">Corte ≥ 3,5</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <section class="surface-card bg-white/90 border border-rose-200 rounded-2xl p-4 min-h-[190px]" aria-labelledby="q1Title">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                            <h2 id="q1Title" class="text-xs font-bold text-rose-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true"></span> Q1 • Fazer Agora (Bônus 1.2× XP)</h2>
+                            <span class="text-[11px] text-slate-500 font-semibold" id="countQ1" aria-label="Quantidade em Q1">0</span>
+                        </div>
+                        <div id="matrixQ1" class="space-y-2"></div>
+                    </section>
+                    <section class="surface-card bg-white/90 border border-indigo-200 rounded-2xl p-4 min-h-[190px]" aria-labelledby="q2Title">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                            <h2 id="q2Title" class="text-xs font-bold text-indigo-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500" aria-hidden="true"></span> Q2 • Agendar</h2>
+                            <span class="text-[11px] text-slate-500 font-semibold" id="countQ2" aria-label="Quantidade em Q2">0</span>
+                        </div>
+                        <div id="matrixQ2" class="space-y-2"></div>
+                    </section>
+                    <section class="surface-card bg-white/90 border border-amber-200 rounded-2xl p-4 min-h-[190px]" aria-labelledby="q3Title">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                            <h2 id="q3Title" class="text-xs font-bold text-amber-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span> Q3 • Delegar / Simplificar</h2>
+                            <span class="text-[11px] text-slate-500 font-semibold" id="countQ3" aria-label="Quantidade em Q3">0</span>
+                        </div>
+                        <div id="matrixQ3" class="space-y-2"></div>
+                    </section>
+                    <section class="surface-card bg-white/90 border border-slate-200 rounded-2xl p-4 min-h-[190px]" aria-labelledby="q4Title">
+                        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                            <h2 id="q4Title" class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true"></span> Q4 • Eliminar / Reavaliar</h2>
+                            <span class="text-[11px] text-slate-500 font-semibold" id="countQ4" aria-label="Quantidade em Q4">0</span>
+                        </div>
+                        <div id="matrixQ4" class="space-y-2"></div>
+                    </section>
+                </div>
+
+                <div class="surface-card bg-white/90 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+                    <h2 class="text-xs font-bold text-slate-700 mb-3">Dispersão 2D (Urgência × Importância)</h2>
+                    <div class="h-56"><canvas id="eisenhowerScatterChart"></canvas></div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- ABA 5: PLANOS DE ESTUDO (RN-07)                                 -->
+            <!-- =============================================================== -->
+            <section id="tab-study-generator" class="tab-content hidden space-y-4" aria-label="Planos de estudo">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="surface-card bg-white/90 p-5 rounded-2xl border border-slate-200/80 space-y-3.5">
+                        <h1 class="font-bold text-slate-900 text-sm">Gerar Plano de Estudo</h1>
+                        <div>
+                            <label for="planMethod" class="block text-xs font-medium text-slate-600 mb-1">Método</label>
+                            <select id="planMethod" data-change="studyPlanChanged" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-medium">
+                                <option value="pomodoro">Pomodoro (4 blocos de 25m)</option>
+                                <option value="feynman">Técnica Feynman (3 etapas)</option>
+                                <option value="intercalado">Estudo Intercalado (2 matérias)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="planSubjectA" class="block text-xs font-medium text-slate-600 mb-1">Matéria Principal</label>
+                            <input type="text" id="planSubjectA" maxlength="80" value="Cálculo Diferencial" data-input="studyPlanChanged" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                        </div>
+                        <div id="secondSubjectWrapper" class="hidden">
+                            <label for="planSubjectB" class="block text-xs font-medium text-slate-600 mb-1">Segunda Matéria</label>
+                            <input type="text" id="planSubjectB" maxlength="80" value="Estrutura de Dados" data-input="studyPlanChanged" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label for="planDifficulty" class="block text-xs font-medium text-slate-600 mb-1">Prioridade</label>
+                            <select id="planDifficulty" data-change="studyPlanChanged" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                                <option value="easy">Leve</option>
+                                <option value="medium" selected>Moderada</option>
+                                <option value="hard">Alta (Prova / Entrega)</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                            <input type="checkbox" id="planAutoSchedule" checked class="rounded text-brand-600">
+                            <span class="text-xs text-slate-600">Alocar nos horários livres de hoje</span>
+                        </label>
+                        <button type="button" data-action="generateStudyPlan" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs py-2.5 rounded-xl transition">Gerar Atividades</button>
+                    </div>
+                    <div class="lg:col-span-2 surface-card bg-white/90 p-5 rounded-2xl border border-slate-200/80 space-y-3">
+                        <h2 class="font-bold text-xs uppercase tracking-wider text-slate-500">Etapas e XP que serão gerados</h2>
+                        <div id="studyPlanLivePreview" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- ABA 6: ESTATÍSTICAS (RF-06)                                     -->
+            <!-- =============================================================== -->
+            <section id="tab-analytics" class="tab-content hidden space-y-4" aria-label="Estatísticas">
+                <h1 class="sr-only-a11y">Estatísticas</h1>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 font-medium">Taxa de Conclusão</span>
+                        <p id="statCompletionRate" class="text-lg font-bold text-slate-900 mt-0.5">0%</p>
+                    </div>
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 font-medium">Executado vs. Planejado</span>
+                        <p id="statExecutedVsPlanned" class="text-lg font-bold text-brand-600 mt-0.5">0m / 0m</p>
+                    </div>
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 font-medium">Índice de Esforço</span>
+                        <p id="statEffortVolume" class="text-lg font-bold text-slate-900 mt-0.5">0 pts</p>
+                    </div>
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80">
+                        <span class="text-[11px] text-slate-500 font-medium">Dias seguidos</span>
+                        <p id="statStreak" class="text-lg font-bold text-slate-900 mt-0.5">0 dia(s)</p>
+                    </div>
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80" title="Tempo do último recálculo de Score, Matriz e XP (RNF-01: limite de 100 ms)">
+                        <span class="text-[11px] text-slate-500 font-medium">Recálculo (RNF-01)</span>
+                        <p id="statBenchmark" class="text-lg font-bold text-slate-900 mt-0.5">0 ms</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80">
+                        <h2 class="text-xs font-bold text-slate-700 mb-3">Tempo por Categoria</h2>
+                        <div class="h-56"><canvas id="categoryChart"></canvas></div>
+                    </div>
+                    <div class="surface-card bg-white/90 p-4 rounded-2xl border border-slate-200/80">
+                        <h2 class="text-xs font-bold text-slate-700 mb-3">Planejado vs. Executado</h2>
+                        <div class="h-56"><canvas id="executionChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- ABA 7: DOCUMENTAÇÃO & SIMULADOR                                 -->
+            <!-- =============================================================== -->
+            <section id="tab-academic-docs" class="tab-content hidden space-y-4" aria-label="Documentação">
+                <div class="surface-card bg-white/90 p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                    <h1 class="text-sm font-bold text-slate-900">Simulador do Cálculo de Prioridade (RN-01)</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+                        <div>
+                            <div class="flex justify-between font-medium text-slate-700 mb-1">
+                                <label for="simUrgency">Urgência</label><span id="simUrgencyVal" class="font-mono-code">4,0</span>
+                            </div>
+                            <input type="range" id="simUrgency" min="1" max="5" step="0.5" value="4" data-input="simulatorChanged" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-medium text-slate-700 mb-1">
+                                <label for="simImportance">Importância</label><span id="simImportanceVal" class="font-mono-code">5,0</span>
+                            </div>
+                            <input type="range" id="simImportance" min="1" max="5" step="0.5" value="5" data-input="simulatorChanged" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-medium text-slate-700 mb-1">
+                                <label for="simDays">Dias até o prazo</label><span id="simDaysVal" class="font-mono-code">0d</span>
+                            </div>
+                            <input type="range" id="simDays" min="-2" max="14" step="1" value="0" data-input="simulatorChanged" class="w-full">
+                        </div>
+                    </div>
+                    <div id="simFormulaOutput" class="p-3.5 bg-slate-900 text-slate-100 font-mono-code text-xs rounded-xl leading-relaxed" aria-live="polite"></div>
+                </div>
+
+                <div class="surface-card bg-white/90 p-5 rounded-2xl border border-slate-200/80 space-y-3 text-xs">
+                    <h2 class="font-bold text-slate-900 text-sm">Regras de Negócio & Gamificação</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-slate-600">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80"><strong>RN-01 Score:</strong> <code>(U×0,4) + (I×0,4) + ([100/(Dias+1)]×0,2)</code>. Prazo vencido: fator 100.</div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80"><strong>RN-02 Time-Blocking:</strong> First-Fit Decreasing por Score nos horários livres do dia escolhido, com transição entre atividades.</div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80"><strong>RN-03 a RN-07:</strong> Matriz de Eisenhower (corte 3,5), Subtarefas, Conflitos, Heurística léxica e Planos de Estudo.</div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80"><strong>XP:</strong> registrado no momento da conclusão (histórico). Duração, Urgência, Importância, Subtarefas (+15) e Bônus Q1 (1,2×).</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODAL: NOVA / EDITAR ATIVIDADE                                          -->
+    <!-- ======================================================================= -->
+    <div id="taskModal" data-backdrop="closeTaskModal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4 overflow-y-auto"
+        role="dialog" aria-modal="true" aria-labelledby="modalTitleHeading">
+        <div class="surface-card bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4 my-8">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h2 id="modalTitleHeading" class="text-sm font-bold text-slate-900">Nova Atividade</h2>
+                <button type="button" data-action="closeTaskModal" class="text-slate-500 hover:text-slate-800 p-1" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="taskModalForm" data-submit="saveTaskModal" class="space-y-3 text-xs" autocomplete="off">
+                <div>
+                    <label for="taskTitle" class="block font-semibold text-slate-700 mb-1">Título <span aria-hidden="true">*</span></label>
+                    <input type="text" id="taskTitle" required maxlength="200" placeholder="Ex: Resolver lista de Banco de Dados" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                </div>
+                <div>
+                    <label for="taskDescription" class="block font-semibold text-slate-700 mb-1">Descrição / Notas</label>
+                    <textarea id="taskDescription" rows="2" maxlength="2000" placeholder="Detalhes opcionais..." aria-describedby="taskDescriptionHint" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none"></textarea>
+                    <p id="taskDescriptionHint" class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-shield-halved mr-0.5"></i>Fica só neste computador. Evite dados sensíveis (saúde, religião etc.).</p>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="taskCategory" class="block font-semibold text-slate-700 mb-1">Categoria</label>
+                        <select id="taskCategory" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+                            <option value="Acadêmico">Acadêmico</option>
+                            <option value="Trabalho">Trabalho</option>
+                            <option value="Pessoal">Pessoal</option>
+                            <option value="Geral">Geral</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="taskDeadline" class="block font-semibold text-slate-700 mb-1">Prazo <span aria-hidden="true">*</span></label>
+                        <input type="date" id="taskDeadline" required data-input="modalPreviewChanged" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="taskDuration" class="font-semibold text-slate-700">Duração (min)</label>
+                        <div class="flex gap-1" role="group" aria-label="Durações rápidas">
+                            <button type="button" data-action="setModalDurationPreset" data-minutes="30" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px]">30m</button>
+                            <button type="button" data-action="setModalDurationPreset" data-minutes="60" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px]">1h</button>
+                            <button type="button" data-action="setModalDurationPreset" data-minutes="90" class="px-1.5 py-0.5 bg-slate-100 hover:bg-slate-200 rounded text-[10px]">1h30</button>
+                        </div>
+                    </div>
+                    <input type="number" id="taskDuration" min="5" max="720" step="5" value="60" required data-input="modalScheduleChanged" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono-code">
+                </div>
+                <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/80 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between font-medium text-slate-700 mb-1">
+                                <label for="taskUrgency">Urgência</label><span id="modalUrgencyLabel" class="text-brand-600 font-semibold">3,5</span>
+                            </div>
+                            <input type="range" id="taskUrgency" min="1" max="5" step="0.5" value="3.5" data-input="modalPreviewChanged" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-medium text-slate-700 mb-1">
+                                <label for="taskImportance">Importância</label><span id="modalImportanceLabel" class="text-brand-600 font-semibold">4,0</span>
+                            </div>
+                            <input type="range" id="taskImportance" min="1" max="5" step="0.5" value="4" data-input="modalPreviewChanged" class="w-full">
+                        </div>
+                    </div>
+                    <div id="modalQuadrantPreviewBadge" class="flex items-center justify-between text-[11px] text-slate-600 pt-1.5 border-t border-slate-200/80" aria-live="polite"></div>
+                </div>
+                <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200/80 space-y-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="taskIsFixed" data-change="modalFixedToggled" class="rounded text-brand-600">
+                        <span class="font-medium text-slate-700">Compromisso com horário fixo</span>
+                    </label>
+                    <div id="fixedTimeInputWrapper" class="hidden grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="taskScheduledDate" class="block text-[11px] text-slate-500 mb-0.5">Dia</label>
+                            <input type="date" id="taskScheduledDate" data-change="modalScheduleChanged" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                        </div>
+                        <div>
+                            <label for="taskStartTime" class="block text-[11px] text-slate-500 mb-0.5">Início</label>
+                            <input type="time" id="taskStartTime" data-input="modalScheduleChanged" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono-code">
+                        </div>
+                    </div>
+                    <div id="modalConflictAlert" role="alert" class="hidden text-[11px] bg-rose-50 text-rose-800 border border-rose-200 rounded-lg p-2.5"></div>
+                </div>
+                <div>
+                    <label for="manualSubtaskInput" class="block font-semibold text-slate-700 mb-1">Subtarefas (+15 XP cada)</label>
+                    <div class="flex gap-1.5 mb-2">
+                        <input type="text" id="manualSubtaskInput" maxlength="200" data-enter="addModalSubtask" placeholder="Nova etapa..." class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                        <button type="button" data-action="addModalSubtask" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-medium">Incluir</button>
+                    </div>
+                    <ul id="manualSubtaskList" class="space-y-1 max-h-28 overflow-y-auto" aria-label="Subtarefas da atividade"></ul>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" data-action="closeTaskModal" class="px-3.5 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" id="modalSaveSubmitBtn" class="px-4 py-2 font-semibold bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MODAL: AJUDA                                                            -->
+    <!-- ======================================================================= -->
+    <div id="helpModal" data-backdrop="closeHelpModal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4"
+        role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+        <div class="surface-card bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h2 id="helpModalTitle" class="font-bold text-slate-900">Atalhos & Sistema de XP</h2>
+                <button type="button" data-action="closeHelpModal" class="text-slate-500 hover:text-slate-800 p-1" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <dl class="grid grid-cols-2 gap-2 text-slate-600">
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Nova Atividade</dt><dd class="font-mono-code font-bold">N</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Organizar o dia</dt><dd class="font-mono-code font-bold">O</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Captura Rápida</dt><dd class="font-mono-code font-bold">/</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Desfazer</dt><dd class="font-mono-code font-bold">Ctrl+Z</dd></div>
+            </dl>
+            <h3 class="font-bold text-slate-800 pt-1">Navegação acessível (padrão eMAG)</h3>
+            <dl class="grid grid-cols-2 gap-2 text-slate-600">
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Ir para o conteúdo</dt><dd class="font-mono-code font-bold">Alt+1</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Ir para o menu</dt><dd class="font-mono-code font-bold">Alt+2</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Ir para a busca</dt><dd class="font-mono-code font-bold">Alt+3</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Acessibilidade</dt><dd class="font-mono-code font-bold">Alt+4</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between col-span-2"><dt>Fechar janela</dt><dd class="font-mono-code font-bold">Esc</dd></div>
+            </dl>
+            <p class="text-slate-600 leading-relaxed pt-1">
+                <strong>Como ganhar XP:</strong> conclua atividades, marque subtarefas (+15 XP cada) ou registre minutos no cronômetro de foco (1,5 XP por minuto). Atividades críticas (Q1) concedem <strong>20% de bônus</strong>. O XP fica registrado no momento da conquista.
+            </p>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- PAINEL DE ACESSIBILIDADE (WCAG 2.2 AA / eMAG 3.1 / referência gov.br)   -->
+    <!-- ======================================================================= -->
+    <div id="a11yPanel" data-backdrop="a11yClose" class="fixed inset-0 bg-slate-900/50 z-[70] flex items-center justify-center hidden p-4"
+        role="dialog" aria-modal="true" aria-labelledby="a11yPanelTitle">
+        <div class="surface-card bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h2 id="a11yPanelTitle" class="font-bold text-slate-900 text-base"><i class="fa-solid fa-universal-access text-brand-600 mr-1"></i> Acessibilidade</h2>
+                <button type="button" data-action="a11yClose" class="p-1 text-slate-500 hover:text-slate-800" aria-label="Fechar painel de acessibilidade"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <section aria-labelledby="a11yFontTitle" class="space-y-2">
+                <h3 id="a11yFontTitle" class="font-semibold text-slate-800">Tamanho do texto</h3>
+                <div class="flex items-center gap-2" role="group" aria-labelledby="a11yFontTitle">
+                    <button id="a11yFontDec" type="button" data-action="a11yFont" data-delta="-1" class="a11y-option px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-40" aria-label="Diminuir texto">A−</button>
+                    <button type="button" data-action="a11yFont" data-delta="0" class="a11y-option px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-800 hover:bg-slate-100" aria-label="Tamanho de texto padrão">A</button>
+                    <button id="a11yFontInc" type="button" data-action="a11yFont" data-delta="1" class="a11y-option px-3 py-2 rounded-xl border border-slate-300 font-bold text-lg text-slate-800 hover:bg-slate-100 disabled:opacity-40" aria-label="Aumentar texto">A+</button>
+                    <span class="ml-auto text-slate-600">Atual: <strong id="a11yFontPct" class="text-slate-900">100%</strong></span>
+                </div>
+            </section>
+
+            <section aria-labelledby="a11yVisionTitle" class="space-y-2">
+                <h3 id="a11yVisionTitle" class="font-semibold text-slate-800">Visão de cores (daltonismo)</h3>
+                <div class="grid grid-cols-1 gap-1.5" role="radiogroup" aria-labelledby="a11yVisionTitle">
+                    <button type="button" role="radio" data-cvd-option="none" data-action="a11yVision" data-mode="none" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <span class="flex gap-0.5" aria-hidden="true"><span class="a11y-swatch sw-rose"></span><span class="a11y-swatch sw-emerald"></span><span class="a11y-swatch sw-amber"></span><span class="a11y-swatch sw-indigo"></span></span>
+                        <span><strong>Cores padrão</strong></span>
+                    </button>
+                    <button type="button" role="radio" data-cvd-option="red-green" data-action="a11yVision" data-mode="red-green" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <span class="flex gap-0.5" aria-hidden="true"><span class="a11y-swatch sw-rg-1"></span><span class="a11y-swatch sw-rg-2"></span><span class="a11y-swatch sw-rg-3"></span><span class="a11y-swatch sw-rg-4"></span></span>
+                        <span><strong>Vermelho-verde</strong> <span class="block text-xs opacity-80">Protanopia e deuteranopia (mais comum)</span></span>
+                    </button>
+                    <button type="button" role="radio" data-cvd-option="blue-yellow" data-action="a11yVision" data-mode="blue-yellow" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <span class="flex gap-0.5" aria-hidden="true"><span class="a11y-swatch sw-by-1"></span><span class="a11y-swatch sw-by-2"></span><span class="a11y-swatch sw-by-3"></span><span class="a11y-swatch sw-by-4"></span></span>
+                        <span><strong>Azul-amarelo</strong> <span class="block text-xs opacity-80">Tritanopia</span></span>
+                    </button>
+                    <button type="button" role="radio" data-cvd-option="mono" data-action="a11yVision" data-mode="mono" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <span class="flex gap-0.5" aria-hidden="true"><span class="a11y-swatch sw-mono-1"></span><span class="a11y-swatch sw-mono-2"></span><span class="a11y-swatch sw-mono-3"></span><span class="a11y-swatch sw-mono-4"></span></span>
+                        <span><strong>Monocromático</strong> <span class="block text-xs opacity-80">Acromatopsia ou preferência por tons de cinza</span></span>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-500">Em todos os modos, quadrantes e categorias também são identificados por texto (Q1–Q4, nomes), nunca só pela cor.</p>
+            </section>
+
+            <section aria-labelledby="a11yMoreTitle" class="space-y-2">
+                <h3 id="a11yMoreTitle" class="font-semibold text-slate-800">Leitura e exibição</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <button id="a11yToggleContrast" type="button" aria-pressed="false" data-action="a11yToggle" data-key="highContrast" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <i class="fa-solid fa-circle-half-stroke"></i><span>Alto contraste</span>
+                    </button>
+                    <button id="a11yToggleReadable" type="button" aria-pressed="false" data-action="a11yToggle" data-key="readable" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <i class="fa-solid fa-font"></i><span>Fonte legível e espaçada</span>
+                    </button>
+                    <button id="a11yToggleUnderline" type="button" aria-pressed="false" data-action="a11yToggle" data-key="underline" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <i class="fa-solid fa-underline"></i><span>Sublinhar links</span>
+                    </button>
+                    <button id="a11yToggleMotion" type="button" aria-pressed="false" data-action="a11yToggle" data-key="reduceMotion" class="a11y-option flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 text-left text-slate-800 hover:bg-slate-100">
+                        <i class="fa-solid fa-person-walking"></i><span>Reduzir animações</span>
+                    </button>
+                </div>
+            </section>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <p class="text-xs text-slate-500">Atalho: <strong class="font-mono-code">Alt+4</strong>. Preferências salvas só neste navegador.</p>
+                <button type="button" data-action="a11yReset" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 text-xs flex-shrink-0">Restaurar padrão</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- LGPD: AVISO DE PRIVACIDADE E CONSENTIMENTO (primeiro acesso)            -->
+    <!-- ======================================================================= -->
+    <div id="consentModal" class="fixed inset-0 bg-slate-900/70 z-[60] flex items-center justify-center hidden p-4"
+        role="dialog" aria-modal="true" aria-labelledby="consentTitle" aria-describedby="consentBody">
+        <div class="surface-card bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
+                <h2 id="consentTitle" class="font-bold text-slate-900 text-base flex-1">Sua privacidade no SmartPlanner</h2>
+                <button type="button" data-action="a11yOpen" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Abrir opções de acessibilidade" title="Acessibilidade (Alt+4)">
+                    <i class="fa-solid fa-universal-access"></i>
+                </button>
+            </div>
+            <div id="consentBody" class="space-y-3 text-slate-600 leading-relaxed">
+                <p>Em conformidade com a <strong>Lei Geral de Proteção de Dados (Lei nº 13.709/2018)</strong>, informamos como suas informações são tratadas:</p>
+                <ul class="list-disc pl-5 space-y-1.5">
+                    <li><strong>O que guardamos:</strong> as atividades, subtarefas, horários, preferências e o histórico de XP que você gerar. Não pedimos nome, e-mail, CPF ou qualquer outro dado de identificação.</li>
+                    <li><strong>Onde:</strong> somente <strong>neste computador</strong> (neste modo, no navegador; com o servidor local, numa conta protegida por senha no arquivo <code>smartplanner.db</code>). Nada é enviado para a internet, para nuvem ou para terceiros.</li>
+                    <li><strong>Para quê:</strong> exclusivamente para organizar sua agenda, calcular prioridades, horários, progresso e XP.</li>
+                    <li><strong>Seus direitos:</strong> a qualquer momento você pode consultar, exportar (JSON), corrigir ou <strong>apagar definitivamente</strong> todos os dados e revogar este consentimento em <em>Privacidade (LGPD)</em>.</li>
+                    <li><strong>Atenção:</strong> evite registrar dados sensíveis (saúde, religião, opinião política etc.) nas descrições das atividades.</li>
+                </ul>
+                <p><a href="privacidade.html" target="_blank" rel="noopener" class="text-brand-700 font-semibold underline">Ler a Política de Privacidade completa</a></p>
+            </div>
+            <div id="consentDeclinedNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed" role="alert">
+                Sem o seu consentimento, o SmartPlanner não grava nenhuma informação. Você pode fechar esta aba agora ou aceitar quando quiser: nada foi salvo.
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+                <button type="button" data-action="declinePrivacyConsent" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition">Não aceito</button>
+                <button type="button" data-action="acceptPrivacyConsent" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold transition">Li e aceito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- LGPD: CENTRAL DE PRIVACIDADE (direitos do titular — Art. 18)            -->
+    <!-- ======================================================================= -->
+    <div id="privacyCenterModal" data-backdrop="closePrivacyCenter" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4"
+        role="dialog" aria-modal="true" aria-labelledby="privacyCenterTitle">
+        <div class="surface-card bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h2 id="privacyCenterTitle" class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-shield-halved text-brand-600 mr-1"></i> Privacidade e Seus Dados (LGPD)</h2>
+                <button type="button" data-action="closePrivacyCenter" class="text-slate-500 hover:text-slate-800 p-1" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <section aria-labelledby="privAccessTitle" class="space-y-2">
+                <h3 id="privAccessTitle" class="font-bold text-slate-800">Dados armazenados (confirmação e acesso — Art. 18, I e II)</h3>
+                <dl class="grid grid-cols-2 gap-2 text-slate-600">
+                    <div class="p-2 bg-slate-50 rounded-lg"><dt>Atividades</dt><dd id="privacyTaskCount" class="font-bold text-slate-900">0</dd></div>
+                    <div class="p-2 bg-slate-50 rounded-lg"><dt>Subtarefas</dt><dd id="privacySubtaskCount" class="font-bold text-slate-900">0</dd></div>
+                    <div class="p-2 bg-slate-50 rounded-lg"><dt>Com descrição livre</dt><dd id="privacyDescCount" class="font-bold text-slate-900">0</dd></div>
+                    <div class="p-2 bg-slate-50 rounded-lg"><dt>Eventos de XP</dt><dd id="privacyXpCount" class="font-bold text-slate-900">0</dd></div>
+                    <div class="p-2 bg-slate-50 rounded-lg"><dt>Consentimento em</dt><dd id="privacyConsentDate" class="font-bold text-slate-900">—</dd></div>
+                    <div class="p-2 bg-slate-50 rounded-lg"><dt>Versão da política</dt><dd id="privacyPolicyVersion" class="font-bold text-slate-900">1.1</dd></div>
+                    <div class="p-2 bg-slate-50 rounded-lg col-span-2"><dt>Local de armazenamento</dt><dd id="privacyLocations" class="font-bold text-slate-900">—</dd></div>
+                </dl>
+                <p class="text-slate-500">Nenhum dado é compartilhado com terceiros, enviado à internet ou usado para publicidade. O histórico de XP guarda só números e datas, sem títulos. Os participantes do Ranking são <strong>fictícios</strong>.</p>
+            </section>
+
+            <section aria-labelledby="privRightsTitle" class="space-y-2">
+                <h3 id="privRightsTitle" class="font-bold text-slate-800">Seus direitos</h3>
+                <div class="grid sm:grid-cols-2 gap-2">
+                    <button type="button" data-action="exportJson" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left transition">
+                        <strong class="block text-slate-800"><i class="fa-solid fa-file-export mr-1"></i>Exportar meus dados</strong>
+                        <span class="text-slate-500">Portabilidade em JSON (Art. 18, V)</span>
+                    </button>
+                    <a href="privacidade.html" target="_blank" rel="noopener" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-left transition">
+                        <strong class="block text-slate-800"><i class="fa-solid fa-file-contract mr-1"></i>Política de Privacidade</strong>
+                        <span class="text-slate-500">Como e por que tratamos dados</span>
+                    </a>
+                </div>
+                <p class="text-slate-500">Para <strong>corrigir</strong> dados (Art. 18, III), edite a atividade diretamente na agenda.</p>
+            </section>
+
+            <section aria-labelledby="privRetentionTitle" class="space-y-2">
+                <h3 id="privRetentionTitle" class="font-bold text-slate-800">Retenção (necessidade — Art. 6º, III)</h3>
+                <label for="privacyRetention" class="block text-slate-600">Excluir automaticamente atividades concluídas há mais de:</label>
+                <select id="privacyRetention" data-change="setRetention" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    <option value="0">Nunca (eu excluo manualmente)</option>
+                    <option value="30">30 dias</option>
+                    <option value="90">90 dias</option>
+                    <option value="180">180 dias</option>
+                    <option value="365">1 ano</option>
+                </select>
+            </section>
+
+            <section aria-labelledby="privEraseTitle" class="space-y-2 p-3 rounded-xl border border-rose-200 bg-rose-50/60">
+                <h3 id="privEraseTitle" class="font-bold text-rose-800">Revogar consentimento e apagar tudo (Art. 18, VI e IX)</h3>
+                <p id="privEraseDesc" class="text-rose-900/80 leading-relaxed">Apaga definitivamente todas as atividades, subtarefas, preferências, histórico de XP e o registro de consentimento deste navegador. A ação não pode ser desfeita. Exporte antes se quiser guardar uma cópia.</p>
+                <button id="eraseRequestBtn" type="button" data-action="requestEraseAllData" class="px-3 py-2 rounded-xl bg-white border border-rose-300 text-rose-700 font-semibold hover:bg-rose-100 transition">Apagar todos os meus dados…</button>
+                <div id="eraseConfirmBox" class="hidden space-y-2" role="alert">
+                    <p class="font-semibold text-rose-900">Tem certeza? Todos os dados serão eliminados permanentemente.</p>
+                    <div id="erasePasswordWrap" class="hidden">
+                        <label for="erasePassword" class="block text-rose-900 mb-0.5">Confirme sua senha</label>
+                        <input type="password" id="erasePassword" autocomplete="current-password" maxlength="128" class="w-full bg-white border border-rose-300 rounded-lg px-2.5 py-1.5">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-action="cancelEraseAllData" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-100 transition">Cancelar</button>
+                        <button id="eraseConfirmBtn" type="button" data-action="confirmEraseAllData" class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-semibold transition disabled:opacity-50">Sim, apagar definitivamente</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TELA DE ENTRADA (modo conta: app servido pelo servidor local)           -->
+    <!-- ======================================================================= -->
+    <div id="authScreen" class="auth-screen fixed inset-0 z-[65] hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="min-h-full flex items-center justify-center p-4 py-10">
+            <div class="surface-card bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-xl border border-slate-200 space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md flex-shrink-0">
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h1 id="authTitle" class="font-extrabold text-lg text-slate-900 leading-tight">SmartPlanner</h1>
+                        <p id="authSubtitle" class="text-xs text-slate-500">Entre na sua conta para ver sua agenda</p>
+                    </div>
+                    <button type="button" data-action="a11yOpen" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Abrir opções de acessibilidade" title="Acessibilidade (Alt+4)">
+                        <i class="fa-solid fa-universal-access"></i>
+                    </button>
+                </div>
+
+                <div id="authNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed" role="status"></div>
+
+                <div id="authTabs" class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold" role="tablist" aria-label="Acesso à conta">
+                    <button type="button" role="tab" id="authTab-login" aria-controls="authPanel-login" aria-selected="true" data-action="authTab" data-tab="login" class="auth-tab py-2 rounded-lg">Entrar</button>
+                    <button type="button" role="tab" id="authTab-register" aria-controls="authPanel-register" aria-selected="false" data-action="authTab" data-tab="register" class="auth-tab py-2 rounded-lg">Criar conta</button>
+                    <button type="button" role="tab" id="authTab-recover" aria-controls="authPanel-recover" aria-selected="false" data-action="authTab" data-tab="recover" class="auth-tab py-2 rounded-lg">Esqueci a senha</button>
+                </div>
+
+                <div id="authError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs" role="alert"></div>
+
+                <!-- Entrar -->
+                <form id="authPanel-login" role="tabpanel" aria-labelledby="authTab-login" data-submit="authLogin" class="space-y-3 text-sm" novalidate>
+                    <div>
+                        <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1">Usuário</label>
+                        <input type="text" id="loginUsername" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="loginPassword" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" name="password" autocomplete="current-password" required maxlength="128"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 pr-10 focus:outline-none">
+                            <button type="button" data-action="togglePasswordVisibility" data-target="loginPassword" aria-pressed="false" aria-label="Mostrar senha"
+                                class="absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-800"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl transition">Entrar</button>
+                </form>
+
+                <!-- Criar conta -->
+                <form id="authPanel-register" role="tabpanel" aria-labelledby="authTab-register" data-submit="authRegister" class="hidden space-y-3 text-sm" novalidate>
+                    <div>
+                        <label for="registerUsername" class="block text-xs font-semibold text-slate-700 mb-1">Usuário</label>
+                        <input type="text" id="registerUsername" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="32"
+                            aria-describedby="registerUsernameHint" data-input="authPasswordRules"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                        <p id="registerUsernameHint" class="text-[11px] text-slate-500 mt-1">3 a 32 caracteres: letras sem acento, números, ponto, hífen ou sublinhado. Não use seu nome completo nem e-mail se não quiser.</p>
+                    </div>
+                    <div>
+                        <label for="registerPassword" class="block text-xs font-semibold text-slate-700 mb-1">Senha</label>
+                        <div class="relative">
+                            <input type="password" id="registerPassword" name="new-password" autocomplete="new-password" required minlength="8" maxlength="128"
+                                aria-describedby="registerPasswordRules" data-input="authPasswordRules"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 pr-10 focus:outline-none">
+                            <button type="button" data-action="togglePasswordVisibility" data-target="registerPassword" aria-pressed="false" aria-label="Mostrar senha"
+                                class="absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-800"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <ul id="registerPasswordRules" class="mt-1.5 space-y-0.5 text-[11px]" aria-live="polite">
+                            <li data-rule="length" class="pw-rule">Pelo menos 8 caracteres</li>
+                            <li data-rule="username" class="pw-rule">Não contém o nome de usuário</li>
+                            <li data-rule="match" class="pw-rule">As duas senhas são iguais</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <label for="registerPassword2" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar senha</label>
+                        <input type="password" id="registerPassword2" autocomplete="new-password" required maxlength="128" data-input="authPasswordRules"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                    </div>
+                    <p id="registerLegacyNotice" class="hidden text-[11px] p-2.5 rounded-lg bg-brand-50 text-brand-700 border border-brand-300">
+                        <i class="fa-solid fa-circle-info mr-1"></i>As atividades que já existem neste computador serão vinculadas a esta primeira conta.
+                    </p>
+                    <label id="registerDemoWrap" class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="registerWithDemo" checked class="mt-0.5 rounded text-brand-600">
+                        <span>Começar com atividades de exemplo (fictícias)</span>
+                    </label>
+                    <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="registerConsent" required class="mt-0.5 rounded text-brand-600">
+                        <span>Li e aceito a <a href="privacidade.html" target="_blank" rel="noopener" class="text-brand-700 font-semibold underline">Política de Privacidade</a>. Meus dados ficam somente neste computador (LGPD).</span>
+                    </label>
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl transition">Criar conta</button>
+                </form>
+
+                <!-- Recuperar senha -->
+                <form id="authPanel-recover" role="tabpanel" aria-labelledby="authTab-recover" data-submit="authRecover" class="hidden space-y-3 text-sm" novalidate>
+                    <p class="text-xs text-slate-600 leading-relaxed">Use um dos <strong>códigos de recuperação</strong> que você guardou ao criar a conta. Cada código funciona uma única vez.</p>
+                    <div>
+                        <label for="recoverUsername" class="block text-xs font-semibold text-slate-700 mb-1">Usuário</label>
+                        <input type="text" id="recoverUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="32"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="recoverCode" class="block text-xs font-semibold text-slate-700 mb-1">Código de recuperação</label>
+                        <input type="text" id="recoverCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required maxlength="20" placeholder="XXXX-XXXX-XXXX"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono-code uppercase focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="recoverPassword" class="block text-xs font-semibold text-slate-700 mb-1">Nova senha</label>
+                        <div class="relative">
+                            <input type="password" id="recoverPassword" autocomplete="new-password" required minlength="8" maxlength="128"
+                                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 pr-10 focus:outline-none">
+                            <button type="button" data-action="togglePasswordVisibility" data-target="recoverPassword" aria-pressed="false" aria-label="Mostrar senha"
+                                class="absolute inset-y-0 right-0 px-3 text-slate-500 hover:text-slate-800"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="recoverPassword2" class="block text-xs font-semibold text-slate-700 mb-1">Confirmar nova senha</label>
+                        <input type="password" id="recoverPassword2" autocomplete="new-password" required maxlength="128"
+                            class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl transition">Redefinir senha e entrar</button>
+                </form>
+
+                <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+                    Cada conta tem a própria agenda. Os dados ficam só no banco deste computador.
+                    <a href="privacidade.html" target="_blank" rel="noopener" class="underline">Privacidade</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- CÓDIGOS DE RECUPERAÇÃO (exibidos uma única vez)                         -->
+    <!-- ======================================================================= -->
+    <div id="recoveryModal" class="fixed inset-0 bg-slate-900/70 z-[72] flex items-center justify-center hidden p-4"
+        role="dialog" aria-modal="true" aria-labelledby="recoveryTitle" aria-describedby="recoveryDesc">
+        <div class="surface-card bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4 text-sm max-h-[90vh] overflow-y-auto">
+            <h2 id="recoveryTitle" class="font-bold text-slate-900 text-base"><i class="fa-solid fa-key text-amber-500 mr-1"></i> Guarde seus códigos de recuperação</h2>
+            <p id="recoveryDesc" class="text-slate-600 text-xs leading-relaxed">
+                Como o SmartPlanner não usa e-mail, estes códigos são a <strong>única forma de recuperar a senha</strong>.
+                Cada um funciona uma vez. Guarde em local seguro (impresso ou num gerenciador de senhas). Eles não serão mostrados de novo.
+            </p>
+            <ol id="recoveryCodesList" class="grid grid-cols-2 gap-2 font-mono-code text-sm text-slate-900"></ol>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" data-action="downloadRecoveryCodes" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-100"><i class="fa-solid fa-download mr-1"></i>Baixar .txt</button>
+                <button type="button" data-action="copyRecoveryCodes" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-100"><i class="fa-regular fa-copy mr-1"></i>Copiar</button>
+            </div>
+            <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="recoverySavedCheck" data-change="recoverySavedToggled" class="mt-0.5 rounded text-brand-600">
+                <span>Guardei meus códigos em local seguro.</span>
+            </label>
+            <button type="button" id="recoveryContinueBtn" data-action="recoveryContinue" disabled class="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold py-2.5 rounded-xl transition">Continuar</button>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- MINHA CONTA                                                             -->
+    <!-- ======================================================================= -->
+    <div id="accountModal" data-backdrop="closeAccountModal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4"
+        role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+        <div class="surface-card bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4 text-xs max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h2 id="accountTitle" class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-circle-user text-brand-600 mr-1"></i> Minha conta</h2>
+                <button type="button" data-action="closeAccountModal" class="text-slate-500 hover:text-slate-800 p-1" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <dl class="grid grid-cols-2 gap-2 text-slate-600">
+                <div class="p-2 bg-slate-50 rounded-lg"><dt>Usuário</dt><dd id="accountUsername" class="font-bold text-slate-900 break-all">—</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg"><dt>Conta criada em</dt><dd id="accountCreated" class="font-bold text-slate-900">—</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg col-span-2"><dt>Códigos de recuperação disponíveis</dt><dd id="accountCodesLeft" class="font-bold text-slate-900">—</dd></div>
+            </dl>
+
+            <div id="accountMessage" class="hidden p-2.5 rounded-lg text-xs" role="status"></div>
+
+            <form data-submit="accountChangePassword" class="space-y-2 p-3 rounded-xl border border-slate-200" novalidate>
+                <h3 class="font-bold text-slate-800">Trocar senha</h3>
+                <input type="text" autocomplete="username" class="hidden" id="accountUsernameHidden" aria-hidden="true" tabindex="-1">
+                <div>
+                    <label for="accountCurrentPassword" class="block text-slate-600 mb-0.5">Senha atual</label>
+                    <input type="password" id="accountCurrentPassword" autocomplete="current-password" required maxlength="128" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="accountNewPassword" class="block text-slate-600 mb-0.5">Nova senha</label>
+                        <input type="password" id="accountNewPassword" autocomplete="new-password" required minlength="8" maxlength="128" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    </div>
+                    <div>
+                        <label for="accountNewPassword2" class="block text-slate-600 mb-0.5">Confirmar</label>
+                        <input type="password" id="accountNewPassword2" autocomplete="new-password" required maxlength="128" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500">As outras sessões abertas (outros navegadores) serão encerradas.</p>
+                <button type="submit" class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold">Salvar nova senha</button>
+            </form>
+
+            <form data-submit="accountRegenerateCodes" class="space-y-2 p-3 rounded-xl border border-slate-200" novalidate>
+                <h3 class="font-bold text-slate-800">Novos códigos de recuperação</h3>
+                <p class="text-[11px] text-slate-500">Gera 8 códigos novos e invalida os anteriores.</p>
+                <label for="accountCodesPassword" class="block text-slate-600 mb-0.5">Confirme sua senha</label>
+                <input type="password" id="accountCodesPassword" autocomplete="current-password" required maxlength="128" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+                <button type="submit" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100 disabled:opacity-60">Gerar novos códigos</button>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" data-action="openPrivacyCenter" class="text-slate-600 hover:text-slate-900 underline">Privacidade e exclusão da conta</button>
+                <button type="button" data-action="logout" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Sair</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- DIÁLOGO DE CONFIRMAÇÃO (substitui confirm(), bloqueado em alguns ambientes) -->
+    <!-- ======================================================================= -->
+    <div id="confirmDialog" data-backdrop="confirmBackdrop" class="fixed inset-0 bg-slate-900/60 z-[75] flex items-center justify-center hidden p-4"
+        role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <div class="surface-card bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-3 text-sm">
+            <h2 id="confirmTitle" class="font-bold text-slate-900 text-base">Confirmar</h2>
+            <p id="confirmMessage" class="text-slate-600 leading-relaxed"></p>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                <button type="button" id="confirmCancel" data-action="confirmResolve" data-value="cancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition">Cancelar</button>
+                <button type="button" id="confirmExtra" data-action="confirmResolve" data-value="extra" class="hidden px-4 py-2 rounded-xl border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100 transition"></button>
+                <button type="button" id="confirmOk" data-action="confirmResolve" data-value="confirm" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold transition">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bibliotecas e módulos (ordem importa: domínio → armazenamento → interface) -->
+    <script src="vendor/chartjs/chart.umd.min.js"></script>
+    <script src="src/domain/ids.js"></script>
+    <script src="src/domain/validation.js"></script>
+    <script src="src/domain/demoData.js"></script>
+    <script src="src/domain/scoring.js"></script>
+    <script src="src/domain/heuristics.js"></script>
+    <script src="src/domain/scheduler.js"></script>
+    <script src="src/domain/studyPlans.js"></script>
+    <script src="src/domain/gamification.js"></script>
+    <script src="src/domain/calendar.js"></script>
+    <script src="src/storage/repository.js"></script>
+    <script src="src/ui/charts.js"></script>
+    <script src="src/ui/core.js"></script>
+    <script src="src/ui/views/tasks.js"></script>
+    <script src="src/ui/views/timeline.js"></script>
+    <script src="src/ui/views/matrix.js"></script>
+    <script src="src/ui/views/ranking.js"></script>
+    <script src="src/ui/views/study.js"></script>
+    <script src="src/ui/modals.js"></script>
+    <script src="src/ui/timer.js"></script>
+    <script src="src/ui/auth.js"></script>
+    <script src="src/ui/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "smartplanner-agenda-inteligente",
+  "version": "3.1.0",
+  "description": "Agenda Inteligente de Produtividade Baseada em Regras Determinísticas, Time-Blocking e Matriz de Eisenhower",
+  "main": "server/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test tests/domain.test.js tests/lgpd.test.js tests/improvements.test.js tests/server.test.js tests/auth.test.js",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "test:all": "npm run lint && npm test && npm run test:e2e",
+    "lint": "eslint .",
+    "build:css": "tailwindcss -c tailwind.config.js -i src/styles/tailwind.input.css -o vendor/tailwind/app.css --minify",
+    "build:icons": "node tools/build-icons.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "agenda-inteligente",
+    "time-blocking",
+    "eisenhower-matrix",
+    "deterministic-scheduling",
+    "pomodoro",
+    "feynman"
+  ],
+  "author": "Projeto Acadêmico",
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "eslint": "9.17.0",
+    "globals": "15.14.0",
+    "tailwindcss": "3.4.17"
+  }
+}

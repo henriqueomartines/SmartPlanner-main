@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>Política de Privacidade — SmartPlanner</title>
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="stylesheet" href="src/styles/policy.css">
+    <script src="src/ui/policy-page.js"></script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<main id="conteudo">
+    <p><a href="index.html">← Voltar ao SmartPlanner</a></p>
+    <h1>Política de Privacidade</h1>
+    <p class="meta">Versão 1.1 · Vigente desde 30/11/2026 · Lei nº 13.709/2018 (LGPD)</p>
+
+    <div class="box">
+        <p><strong>Resumo:</strong> o SmartPlanner é uma agenda que funciona <strong>inteiramente no seu computador</strong>.
+            Quando usado com o servidor local, cada pessoa tem uma <strong>conta própria</strong> (usuário e senha), e os dados
+            ficam só no banco deste computador. Não há nuvem, e-mail, anúncios, rastreadores ou envio de dados para terceiros.
+            Você controla e pode excluir tudo a qualquer momento.</p>
+    </div>
+    <p class="meta"><strong>O que mudou na versão 1.1:</strong> inclusão das contas de usuário (nome de usuário, senha protegida
+        por hash, sessões e códigos de recuperação) e o fim da cópia dos dados no navegador quando há conta.</p>
+
+    <h2>1. Quem é o controlador dos dados</h2>
+    <p>Como o SmartPlanner roda localmente e nenhum dado é transmitido ao desenvolvedor, <strong>as informações ficam
+        sob o controle exclusivo de quem usa o aplicativo</strong>. Quando o sistema for disponibilizado por uma
+        instituição (por exemplo, em computadores de laboratório), essa instituição atua como controladora.</p>
+    <p>Responsável pelo software e contato do encarregado (Art. 41): <strong>Henrique de Lima</strong> —
+        <strong>henrique.omartines@gmail.com</strong>.</p>
+
+    <h2>2. Quais dados são tratados</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th scope="col">Dado</th><th scope="col">Finalidade</th><th scope="col">Onde fica</th></tr></thead>
+            <tbody>
+                <tr><td>Nome de usuário escolhido por você</td><td>Identificar a conta no login</td><td rowspan="4">Arquivo <code>smartplanner.db</code> neste computador (modo com conta)</td></tr>
+                <tr><td>Senha — guardada <strong>somente como hash scrypt</strong> com sal (ninguém, nem o programa, consegue lê-la)</td><td>Autenticação</td></tr>
+                <tr><td>Sessões (apenas o hash do token, datas de criação e último uso) e tentativas de login malsucedidas</td><td>Manter você conectado com segurança e bloquear tentativas de adivinhar a senha</td></tr>
+                <tr><td>Códigos de recuperação (somente hashes) e data/versão do consentimento</td><td>Recuperar a senha sem e-mail; comprovar o consentimento (Art. 8º, §2º)</td></tr>
+                <tr><td>Título, descrição, categoria, prazo, duração, urgência e importância das atividades</td><td>Organizar a agenda, calcular o Score (RN-01) e a Matriz de Eisenhower (RN-03)</td><td rowspan="4">Com conta: só no banco deste computador (nada fica no navegador). Sem servidor (modo local): no navegador (LocalStorage)</td></tr>
+                <tr><td>Subtarefas, dia e horário agendados, minutos de foco, status e data de conclusão</td><td>Time-blocking (RN-02), progresso (RN-04) e estatísticas do dia</td></tr>
+                <tr><td>Histórico de XP (somente números, datas e identificadores — sem títulos)</td><td>Pontuação, conquistas e sequência de dias</td></tr>
+                <tr><td>Preferências (expediente, almoço, nível de foco, retenção)</td><td>Ajustar o agendamento e a política de retenção</td></tr>
+                <tr><td>Preferências de tema, acessibilidade e o cronômetro em andamento (separado por conta)</td><td>Exibir a interface como você escolheu</td><td>Navegador (LocalStorage)</td></tr>
+                <tr><td>Cookie de sessão <code>sp_session</code> (HttpOnly, SameSite=Strict, até 30 dias; expira após 7 dias sem uso)</td><td>Manter o login — estritamente necessário, não é usado para rastreamento</td><td>Navegador</td></tr>
+                <tr><td>Registro do consentimento no modo local (versão da política e data/hora)</td><td>Comprovar o consentimento (Art. 8º, §2º)</td><td>Navegador (LocalStorage)</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p><strong>Não coletamos</strong> nome completo, e-mail, CPF, telefone, localização, endereço IP, cookies de rastreamento
+        ou identificadores de dispositivo. O nome de usuário é livre: você não precisa usar seu nome real. Os participantes
+        exibidos no Ranking são <strong>fictícios</strong>.</p>
+    <p><strong>Dados sensíveis (Art. 11):</strong> o sistema não pede dados sensíveis. Recomendamos não escrever
+        informações sobre saúde, religião, opinião política, vida sexual, origem racial ou dados biométricos nas descrições.</p>
+
+    <h2>3. Base legal</h2>
+    <p>O tratamento se apoia no <strong>consentimento</strong> do titular (Art. 7º, I), solicitado de forma destacada e
+        específica ao criar a conta (ou no primeiro acesso, no modo local). Sem o consentimento, não é possível criar a conta
+        e o aplicativo não grava nada. Se você usa o app só para fins
+        particulares e não econômicos, a LGPD não se aplica a esse uso (Art. 4º, I), mas mantemos as mesmas proteções.</p>
+
+    <h2>4. Compartilhamento e transferência internacional</h2>
+    <p>Nenhum dado é compartilhado. Todas as bibliotecas e fontes são servidas a partir do próprio aplicativo, então
+        <strong>nenhuma requisição é feita a servidores externos</strong>. Por isso não há transferência internacional
+        de dados (Art. 33). Ao instalar o SmartPlanner como aplicativo (PWA), apenas os arquivos do programa ficam em
+        cache para uso offline — <strong>seus dados nunca são guardados no cache</strong>.</p>
+    <p>Se você exportar a agenda para outro calendário (arquivo <code>.ics</code>) ou um backup (<code>.json</code>),
+        o arquivo gerado fica sob sua responsabilidade.</p>
+
+    <h2>5. Por quanto tempo os dados ficam guardados</h2>
+    <p>Até você excluir as atividades, excluir a conta (<em>Privacidade (LGPD) → Excluir minha conta</em>), limpar os dados
+        do navegador (modo local) ou apagar o arquivo <code>smartplanner.db</code>. Sessões expiram após 7 dias sem uso
+        (no máximo 30 dias) e são apagadas ao sair. Você também pode ativar a <strong>exclusão automática</strong>
+        de atividades concluídas há mais de 30, 90, 180 ou 365 dias na Central de Privacidade. Não existem cópias em outro lugar.</p>
+
+    <h2>6. Seus direitos (Art. 18) e como exercê-los</h2>
+    <ul>
+        <li><strong>Confirmação e acesso:</strong> painel <em>Privacidade (LGPD)</em> mostra o que está armazenado e onde.</li>
+        <li><strong>Correção:</strong> edite qualquer atividade diretamente na agenda.</li>
+        <li><strong>Portabilidade:</strong> <em>Exportar meus dados</em> gera um arquivo JSON padronizado (RNF-04).</li>
+        <li><strong>Eliminação e revogação do consentimento:</strong> <em>Excluir minha conta</em> (com confirmação da senha)
+            apaga a conta, as sessões e todos os dados do banco local, com sobrescrita segura (<code>secure_delete</code> +
+            <code>VACUUM</code>). No modo local, <em>Apagar todos os meus dados</em> limpa o navegador.</li>
+        <li><strong>Correção da senha:</strong> em <em>Minha conta</em> você troca a senha (as outras sessões são encerradas)
+            ou gera novos códigos de recuperação.</li>
+        <li><strong>Informação sobre compartilhamento:</strong> não há compartilhamento com nenhuma entidade.</li>
+        <li><strong>Reclamação:</strong> você pode peticionar à Autoridade Nacional de Proteção de Dados (ANPD) em gov.br/anpd.</li>
+    </ul>
+
+    <h2>7. Segurança (Art. 46)</h2>
+    <ul>
+        <li>O servidor local aceita conexões somente deste computador (127.0.0.1), não da rede.</li>
+        <li>Senhas com hash scrypt e sal; bloqueio de 15 minutos após 5 tentativas erradas; mensagens que não revelam se um
+            usuário existe; sessões encerradas ao sair, ao trocar a senha e após inatividade.</li>
+        <li>Cada conta só acessa os próprios dados; com conta, nada de dados pessoais fica gravado no navegador (importante em
+            computadores compartilhados).</li>
+        <li>Outros sites abertos no navegador não conseguem ler nem alterar sua agenda (verificação de origem e de host, sem CORS aberto).</li>
+        <li>O arquivo do banco de dados e o código do servidor nunca são entregues pelo servidor web.</li>
+        <li>Política de segurança de conteúdo (CSP) estrita: nenhum script ou estilo embutido é executado, e dados importados são validados.</li>
+        <li>Registros apagados são sobrescritos no arquivo do banco.</li>
+    </ul>
+    <p>Como os dados ficam no seu computador, proteja-o com senha e mantenha o sistema atualizado. Arquivos JSON
+        exportados contêm suas atividades: guarde-os com o mesmo cuidado.</p>
+
+    <h2>8. Alterações desta política</h2>
+    <p>Se esta política mudar, o SmartPlanner pedirá seu consentimento novamente antes de continuar gravando dados.</p>
+</main>
+</body>
+</html>
