@@ -132,7 +132,3 @@ modos para daltonismo (vermelho-verde, azul-amarelo, monocromático, inclusive n
 legibilidade, sublinhar links e reduzir animações. Navegação completa por teclado, leitores de tela e modo noturno.
 
 Detalhes: [`docs/ACESSIBILIDADE.md`](docs/ACESSIBILIDADE.md).
-
-## Histórico de revisão
-
-As correções e melhorias da revisão de código estão registradas em [`docs/CODE-REVIEW.md`](docs/CODE-REVIEW.md).

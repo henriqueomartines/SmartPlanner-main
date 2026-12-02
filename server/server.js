@@ -32,7 +32,6 @@ const MIME_TYPES = {
     '.png': 'image/png',
     '.ico': 'image/x-icon',
     '.woff2': 'font/woff2',
-    '.ttf': 'font/ttf',
     '.webmanifest': 'application/manifest+json; charset=utf-8'
 };
 

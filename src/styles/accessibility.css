@@ -140,14 +140,12 @@ html.a11y-readable p,
 html.a11y-readable li { line-height: 1.75 !important; }
 html.a11y-readable .fa-solid,
 html.a11y-readable .fa-regular,
-html.a11y-readable .fa-brands,
 html.a11y-readable [class^="fa-"],
 html.a11y-readable [class*=" fa-"] {
     font-family: var(--fa-style-family, "Font Awesome 6 Free") !important;
     letter-spacing: 0 !important;
     word-spacing: 0 !important;
 }
-html.a11y-readable .fa-brands { font-family: "Font Awesome 6 Brands" !important; }
 
 /* -------- Sublinhar links e botões de texto -------- */
 html.a11y-underline a,

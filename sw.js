@@ -8,7 +8,7 @@
  *    armazenamento do navegador (LGPD Art. 6º, III — necessidade); eles já estão no
  *    LocalStorage, que o titular controla e pode apagar pela Central de Privacidade.
  */
-const CACHE = 'smartplanner-v3.2.0';
+const CACHE = 'smartplanner-v3.2.1';
 
 const APP_SHELL = [
     './',
@@ -22,7 +22,6 @@ const APP_SHELL = [
     './vendor/fontawesome/css/all.min.css',
     './vendor/fontawesome/webfonts/fa-solid-900.woff2',
     './vendor/fontawesome/webfonts/fa-regular-400.woff2',
-    './vendor/fontawesome/webfonts/fa-brands-400.woff2',
     './vendor/fonts/inter-latin-wght-normal.woff2',
     './vendor/fonts/jetbrains-mono-latin-wght-normal.woff2',
     './vendor/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
