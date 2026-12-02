@@ -167,6 +167,41 @@ test('RN-06: Categorização heurística rápida e extração de tempo/duração
     assert.ok(parsed.urgency >= 4.5);
 });
 
+test('XP: prazo mais próximo rende mais XP (medido na conclusão)', () => {
+    const base = { urgency: 3, importance: 3, duration: 60 };
+    const ref = '2026-12-01';
+    const xp = (deadline) => Gamification.calculateTaskXp({ ...base, deadline }, ref).totalPotentialXp;
+
+    assert.equal(Gamification.calculateDeadlineBonus({ deadline: '2026-12-01' }, ref), 60);
+    assert.equal(Gamification.calculateDeadlineBonus({ deadline: '2026-12-02' }, ref), 30);
+    assert.equal(Gamification.calculateDeadlineBonus({ deadline: '2026-12-07' }, ref), 9);
+    assert.equal(Gamification.calculateDeadlineBonus({ deadline: '2026-11-30' }, ref), 0); // vencido
+    assert.ok(xp('2026-12-02') > xp('2026-12-07'));
+    assert.ok(xp('2026-12-01') > xp('2026-12-02'));
+
+    // O XP registrado usa a data da conclusão
+    const done = (deadline) => ({ ...base, id: 'task_x', deadline, completed: true, completedAt: '2026-12-01T15:00:00.000Z', subtasks: [] });
+    const evTomorrow = Gamification.reconcileProgress([done('2026-12-02')], []).ledger.find((e) => e.type === 'task');
+    const evSixDays = Gamification.reconcileProgress([done('2026-12-07')], []).ledger.find((e) => e.type === 'task');
+    assert.ok(evTomorrow.xp > evSixDays.xp);
+});
+
+test('RN-06: Captura rápida reconhece datas explícitas como prazo', () => {
+    const ref = new Date(2026, 11, 1); // 01/12/2026
+    const deadline = (text) => Heuristics.parseQuickTaskInput(text, ref).deadline;
+
+    assert.equal(deadline('estudar banco de dados para dia 04/12'), '2026-12-04');
+    assert.equal(deadline('Entregar relatório 4/12/2027'), '2027-12-04');
+    assert.equal(deadline('Prova 10-01'), '2027-01-10'); // já passou este ano → próximo
+    assert.equal(deadline('Consulta 15 de janeiro às 14h'), '2027-01-15');
+    assert.equal(deadline('Seminário dia 20 de dezembro de 2026'), '2026-12-20');
+    assert.equal(deadline('Pagar boleto dia 10'), '2026-12-10');
+    assert.equal(deadline('Treino amanhã 1h30'), '2026-12-02');
+    assert.equal(deadline('Data inválida 31/02'), '2026-12-01'); // ignora data impossível
+    assert.equal(deadline('Estudar banco de dados 04/12 por 45min'), '2026-12-04');
+    assert.equal(Heuristics.parseQuickTaskInput('Estudar 04/12 por 45min', ref).duration, 45);
+});
+
 test('RN-07: Gerador de Planos de Estudo segue estruturas estritas para Pomodoro, Feynman e Intercalado', () => {
     const pomodoroTasks = StudyPlans.generateStudyPlanTasks({ method: 'pomodoro', subjectA: 'Estrutura de Dados' });
     assert.equal(pomodoroTasks.length, 4); // 4 blocos de estudo

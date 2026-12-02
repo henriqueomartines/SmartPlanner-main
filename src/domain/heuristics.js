@@ -229,6 +229,68 @@
         return { urgency, importance, daysOffset };
     }
 
+    const MONTHS = {
+        janeiro: 1, jan: 1, fevereiro: 2, fev: 2, marco: 3, mar: 3, abril: 4, abr: 4,
+        maio: 5, mai: 5, junho: 6, jun: 6, julho: 7, jul: 7, agosto: 8, ago: 8,
+        setembro: 9, set: 9, outubro: 10, out: 10, novembro: 11, nov: 11, dezembro: 12, dez: 12
+    };
+
+    /** Cria a data local se dia/mês/ano formarem uma data real (rejeita 31/02 etc.). */
+    function buildValidDate(year, month, day) {
+        const d = new Date(year, month - 1, day);
+        return d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day ? d : null;
+    }
+
+    /**
+     * Extrai uma data explícita do texto: "04/12", "4/12/2026", "04-12-26", "4 de dezembro",
+     * "dia 4 de dez de 2026", "dia 4". Sem ano, usa a próxima ocorrência (se já passou, ano seguinte);
+     * "dia N" sozinho usa o mês atual, ou o próximo se o dia já passou.
+     * @param {string} rawText
+     * @param {Date} [referenceDate]
+     * @returns {Date|null}
+     */
+    function extractExplicitDate(rawText, referenceDate) {
+        const normalized = normalizeText(rawText);
+        const ref = referenceDate ? new Date(referenceDate) : new Date();
+        const today = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+        const fullYear = (y) => (y < 100 ? 2000 + y : y);
+
+        const resolve = (day, month, year) => {
+            if (year != null) return buildValidDate(fullYear(year), month, day);
+            const thisYear = buildValidDate(today.getFullYear(), month, day);
+            if (thisYear && thisYear >= today) return thisYear;
+            return buildValidDate(today.getFullYear() + 1, month, day);
+        };
+
+        // "04/12", "4/12/2026", "04-12-26"
+        let m = normalized.match(/(?:^|[^0-9])(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}|\d{2}))?(?![0-9])/);
+        if (m) {
+            const date = resolve(parseInt(m[1], 10), parseInt(m[2], 10), m[3] ? parseInt(m[3], 10) : null);
+            if (date) return date;
+        }
+
+        // "4 de dezembro", "4 dez", "dia 4 de dezembro de 2026"
+        const monthNames = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
+        m = normalized.match(new RegExp(`(?:^|[^0-9])(\\d{1,2})\\s*(?:de\\s+)?(${monthNames})(?![a-z])(?:\\s*(?:de\\s+)?(\\d{4}))?`));
+        if (m) {
+            const date = resolve(parseInt(m[1], 10), MONTHS[m[2]], m[3] ? parseInt(m[3], 10) : null);
+            if (date) return date;
+        }
+
+        // "dia 4" (sem mês)
+        m = normalized.match(/\bdia\s+(\d{1,2})(?![0-9/:h-])/);
+        if (m) {
+            const day = parseInt(m[1], 10);
+            const thisMonth = buildValidDate(today.getFullYear(), today.getMonth() + 1, day);
+            if (thisMonth && thisMonth >= today) return thisMonth;
+            const next = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+            const nextMonth = buildValidDate(next.getFullYear(), next.getMonth() + 1, day);
+            if (nextMonth) return nextMonth;
+        }
+
+        return null;
+    }
+
     /**
      * Realiza o parse completo de uma string da Caixa de Adição Rápida Heurística.
      * @param {string} rawInput
@@ -242,8 +304,12 @@
         const extractedTime = extractStartTime(text);
         const { urgency, importance, daysOffset } = extractPrioritySignals(text, category);
 
-        const baseDate = referenceDate ? new Date(referenceDate) : new Date();
-        baseDate.setDate(baseDate.getDate() + daysOffset);
+        // Uma data explícita ("04/12", "4 de dezembro") tem precedência sobre "amanhã"/"semana que vem"
+        let baseDate = extractExplicitDate(text, referenceDate);
+        if (!baseDate) {
+            baseDate = referenceDate ? new Date(referenceDate) : new Date();
+            baseDate.setDate(baseDate.getDate() + daysOffset);
+        }
         const deadline = `${baseDate.getFullYear()}-${String(baseDate.getMonth() + 1).padStart(2, '0')}-${String(baseDate.getDate()).padStart(2, '0')}`;
 
         return {
@@ -266,6 +332,7 @@
         detectCategoryByKeywords,
         extractDurationMinutes,
         extractStartTime,
+        extractExplicitDate,
         parseQuickTaskInput
     };
 });

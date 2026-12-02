@@ -231,7 +231,7 @@
                 <span class="font-semibold text-brand-600">${escapeHtml(parsed.category)}</span>
                 <span>• ${parsed.duration} min${parsed.durationExtracted ? '' : ' (padrão)'}</span>
                 <span class="font-mono-code font-bold text-indigo-600">• +${xpEst.totalPotentialXp} XP</span>
-                ${parsed.startTime ? `<span class="text-amber-600 font-semibold">• Fixo hoje às ${parsed.startTime}</span>` : ''}
+                ${parsed.startTime ? `<span class="text-amber-600 font-semibold">• Fixo ${parsed.deadline === todayIso() ? 'hoje' : escapeHtml(formatDayLabel(parsed.deadline))} às ${parsed.startTime}</span>` : ''}
                 ${parsed.deadline !== todayIso() ? `<span>• Prazo ${escapeHtml(formatDayLabel(parsed.deadline))}</span>` : ''}
             </div>`;
     }
@@ -249,12 +249,13 @@
                 return;
             }
             const parsed = Heuristics.parseQuickTaskInput(raw);
-            const today = todayIso();
+            // Horário fixo vale para o dia do prazo ("consulta 15/01 às 14h"); sem data, é hoje
+            const day = parsed.deadline;
             let startTime = parsed.startTime;
             let conflictMsg = '';
 
             if (startTime) {
-                const check = Scheduler.checkScheduleConflict(startTime, parsed.duration, state.tasks, null, today);
+                const check = Scheduler.checkScheduleConflict(startTime, parsed.duration, state.tasks, null, day);
                 if (check.hasConflict) {
                     conflictMsg = `O horário ${startTime} está ocupado por "${check.conflicts[0].title}", então ela ficou sem horário fixo.`;
                     startTime = null;
@@ -271,7 +272,7 @@
                 importance: parsed.importance,
                 isFixed: Boolean(startTime),
                 startTime,
-                scheduledDate: startTime ? today : null
+                scheduledDate: startTime ? day : null
             });
 
             const ok = commit(`Adicionar "${task.title}"`, (s) => { s.tasks.push(task); });

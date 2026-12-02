@@ -148,10 +148,14 @@
                 return;
             }
             if (isTyping) return;
+            if (SP.UI.tour && SP.UI.tour.isActive()) return; // a apresentação trata as próprias teclas
             if (['taskModal', 'helpModal', 'privacyCenterModal', 'confirmDialog', 'a11yPanel', 'accountModal'].some(modals.isOpen)) return;
 
             const key = e.key.toLowerCase();
-            if (key === 'n') {
+            if (key === 'p') {
+                e.preventDefault();
+                actions.run('tourStart');
+            } else if (key === 'n') {
                 e.preventDefault();
                 actions.run('openNewTaskModal');
             } else if (key === 'o') {
@@ -223,6 +227,9 @@
         applyDarkMode(darkPref);
 
         Repository.onStatusChange(renderStatus);
+
+        // Daltonismo, alto contraste ou tamanho do texto mudaram: redesenha os gráficos com a nova paleta
+        window.addEventListener('smartplanner:a11y-change', utils.debounce(() => Charts.rebuildAllCharts(state.tasks), 60));
 
         // Modo conta (servido pelo servidor local): exige login antes de carregar qualquer dado
         if (/^https?:$/.test(location.protocol)) {

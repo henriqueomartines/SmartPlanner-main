@@ -233,6 +233,49 @@ body.auth-open { overflow: hidden; }
     box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
 }
 
+/* -------- Modo Apresentação (tour guiado — src/ui/tour.js) -------- */
+/* Holofote: um recorte transparente cuja sombra gigante escurece o resto da tela. */
+.tour-spotlight {
+    position: fixed;
+    z-index: 85;
+    pointer-events: none;
+    border-radius: 14px;
+    box-shadow: 0 0 0 3px #3b82f6, 0 0 0 9999px rgba(15, 23, 42, 0.62);
+    transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1), left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.3s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tour-spotlight-none {
+    box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.62);
+}
+.tour-card {
+    position: fixed;
+    z-index: 90;
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1), left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tour-body kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75em;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 0.35rem;
+    background: #f8fafc;
+    color: #0f172a;
+}
+/* Espaço extra no fim da página para o cartão caber abaixo dos últimos elementos */
+.tour-active body { padding-bottom: 60vh; }
+/* Avisos da demonstração aparecem acima do escurecimento (mas abaixo do cartão) */
+.tour-active .toast { z-index: 88; }
+.tour-active .floating-xp-pop { z-index: 95; }
+.a11y-reduce-motion .tour-spotlight,
+.a11y-reduce-motion .tour-card { transition: none; }
+.a11y-contrast .tour-spotlight { box-shadow: 0 0 0 4px #ffff00, 0 0 0 9999px rgba(0, 0, 0, 0.78); }
+.a11y-contrast .tour-spotlight-none { box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.78); }
+.dark-theme .tour-body kbd { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+
 /* -------- Amostras de paleta do painel de acessibilidade (sem style inline — CSP) -------- */
 .sw-rose { background: #f43f5e; }
 .sw-emerald { background: #10b981; }

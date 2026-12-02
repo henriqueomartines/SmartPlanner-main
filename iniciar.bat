@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title SmartPlanner v3.1 - Agenda Inteligente Deterministica
+title SmartPlanner v3.2 - Agenda Inteligente Deterministica
 cd /d "%~dp0"
 echo ============================================================================
-echo   SmartPlanner v3.1 - Agenda Inteligente de Produtividade
+echo   SmartPlanner v3.2 - Agenda Inteligente de Produtividade
 echo   Node.js + SQLite nativo (node:sqlite) - contas locais, 100%% no computador
 echo ============================================================================
 echo.

@@ -8,7 +8,7 @@
  *    armazenamento do navegador (LGPD Art. 6º, III — necessidade); eles já estão no
  *    LocalStorage, que o titular controla e pode apagar pela Central de Privacidade.
  */
-const CACHE = 'smartplanner-v3.1.0';
+const CACHE = 'smartplanner-v3.2.0';
 
 const APP_SHELL = [
     './',
@@ -54,6 +54,7 @@ const APP_SHELL = [
     './src/ui/modals.js',
     './src/ui/timer.js',
     './src/ui/auth.js',
+    './src/ui/tour.js',
     './src/ui/app.js'
 ];
 

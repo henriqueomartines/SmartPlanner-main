@@ -114,7 +114,7 @@
             userEnergy: state.settings.userEnergy,
             includeFocusBonus: state.settings.includeFocusBonus === true
         });
-        const xp = Gamification.calculateTaskXp({ urgency: u, importance: i, duration, subtasks: state.ui.modalSubtasks });
+        const xp = Gamification.calculateTaskXp({ urgency: u, importance: i, duration, deadline, subtasks: state.ui.modalSubtasks });
         $('modalQuadrantPreviewBadge').innerHTML = `
             <span><strong>${quad.code} (${escapeHtml(quad.title)})</strong> • RN-01 ${utils.formatScore(sb.baseScore)}${sb.focusBonus ? ` (+${utils.formatScore(sb.focusBonus)})` : ''}</span>
             <span class="font-mono-code font-bold text-indigo-600"><i class="fa-solid fa-bolt text-amber-500 mr-0.5"></i>+${xp.totalPotentialXp} XP</span>`;

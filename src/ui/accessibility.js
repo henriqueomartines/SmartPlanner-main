@@ -175,6 +175,17 @@
         return { ...prefs };
     }
 
+    /** Define várias preferências de uma vez (usado pelo modo Apresentação para demonstrar e restaurar). */
+    function setPrefs(partial) {
+        const next = { ...partial };
+        if ('cvd' in next && !CVD_MODES.includes(next.cvd)) delete next.cvd;
+        if ('fontScale' in next && !FONT_STEPS.includes(next.fontScale)) delete next.fontScale;
+        for (const key of Object.keys(next)) {
+            if (!(key in DEFAULTS)) delete next[key];
+        }
+        update(next);
+    }
+
     // ---------------------------------------------------------------------
     // Painel (UI)
     // ---------------------------------------------------------------------
@@ -388,6 +399,7 @@
         resetAll,
         getChartPalette,
         getPrefs,
+        setPrefs,
         announce
     };
 

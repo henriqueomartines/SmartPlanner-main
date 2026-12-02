@@ -619,6 +619,85 @@ async function main() {
         // ===================================================================
         // APARÊNCIA, ACESSIBILIDADE, PWA
         // ===================================================================
+        await step('Modo Apresentação: demonstra de verdade cada regra e restaura os dados no final', async () => {
+            await page.click('[data-action="switchTab"][data-tab="dashboard"]');
+            const before = await page.eval(`JSON.stringify({
+                ids: SmartPlanner.UI.state.tasks.map(t => t.id + ':' + (t.startTime || '') + ':' + t.subtasks.length).sort(),
+                xp: SmartPlanner.UI.state.profile.totalXp,
+                a11y: SmartPlannerA11y.getPrefs(),
+                dark: document.documentElement.classList.contains('dark-theme')
+            })`);
+            const total = await page.eval('SmartPlanner.UI.tour.steps.length');
+            const idx = () => page.eval('SmartPlanner.UI.tour.currentIndex()');
+            const next = async () => {
+                const i = await idx();
+                await page.click('#tourNextBtn');
+                await waitFor(async () => (await idx()) === i + 1 && !(await page.eval('SmartPlanner.UI.tour.isBusy()')), { timeout: 5000, label: `passo ${i + 2}` });
+                await sleep(150);
+            };
+            const demo = () => page.eval(`(() => { const t = SmartPlanner.UI.state.tasks.find(x => x.title.includes('Cálculo') && x.deadline > SmartPlanner.UI.utils.todayIso()); return t ? { ...t } : null; })()`);
+
+            await page.click('#tourStartBtn');
+            await waitFor(() => page.eval('SmartPlanner.UI.tour.isActive()'), { timeout: 3000, label: 'apresentação iniciar' });
+            assert(await page.eval("!document.getElementById('tourCard').classList.contains('hidden') && document.getElementById('tourCard').getAttribute('role') === 'dialog'"), 'cartão do tour não visível');
+
+            await next(); // visão do dia
+            await next(); // captura rápida (digitação)
+            await waitFor(() => page.eval("document.getElementById('naturalInput').value.endsWith('90min')"), { timeout: 6000, label: 'digitação da captura rápida' });
+            assert((await page.eval("document.getElementById('quickAddPreview').textContent")).includes('Acadêmico'), 'prévia da heurística não mostrou a categoria');
+            await next(); // cria a atividade
+            let t = await demo();
+            assert(t && t.category === 'Acadêmico' && t.duration === 90 && t.urgency === 4.5 && t.importance === 4.5, `atividade de exemplo incorreta: ${JSON.stringify(t)}`);
+            await next(); // RN-01
+            assert((await page.eval("document.getElementById('tourBody').textContent")).includes('13,60'), 'fórmula do Score não exibida com os valores');
+            await next(); // RN-04
+            t = await demo();
+            assert(t.subtasks.length === 3 && t.subtasks.filter(s => s.done).length === 1, 'subtarefas da demonstração incorretas');
+            await next(); // RN-03
+            assert(await page.eval("SmartPlanner.UI.state.ui.activeTab === 'matrix'"), 'não abriu a Matriz');
+            await next(); // RN-02
+            assert(await page.eval("SmartPlanner.UI.state.ui.activeTab === 'schedule'"), 'não abriu os Horários');
+            const scheduleText = await page.eval("document.getElementById('tourBody').textContent");
+            assert(/ficou em|não coube/.test(scheduleText), `resultado do Organizar não explicado: ${scheduleText}`);
+            await next(); // RN-05
+            assert(await page.eval("!document.getElementById('modalConflictAlert').classList.contains('hidden') && document.getElementById('modalSaveSubmitBtn').disabled"), 'conflito não demonstrado');
+            await next(); // RN-07
+            assert(await page.eval("document.getElementById('taskModal').classList.contains('hidden')"), 'formulário do conflito não foi fechado');
+            await next(); // ranking
+            await next(); // RNF-01
+            await next(); // acessibilidade
+            assert(await page.eval("document.documentElement.getAttribute('data-cvd') === 'red-green'"), 'modo daltonismo não demonstrado');
+            await waitFor(() => page.eval("JSON.stringify(Chart.getChart('categoryChart').data.datasets[0].backgroundColor).includes('#0072B2')"), { timeout: 2000, label: 'gráfico com a paleta para daltonismo' });
+            await next(); // modo noturno
+            assert(JSON.stringify(await page.eval('SmartPlannerA11y.getPrefs()')) === JSON.stringify(JSON.parse(before).a11y), 'preferências de acessibilidade não restauradas');
+            assert(await page.eval("document.documentElement.classList.contains('dark-theme')"), 'modo noturno não demonstrado');
+            await next(); // LGPD
+            assert(await page.eval("document.documentElement.classList.contains('dark-theme')") === JSON.parse(before).dark, 'tema não restaurado');
+            await next(); // resumo
+            assert((await idx()) === total - 1, 'não chegou ao último passo');
+
+            await page.click('#tourNextBtn'); // Concluir
+            await waitFor(() => page.eval("!document.getElementById('confirmDialog').classList.contains('hidden')"), { timeout: 3000, label: 'pergunta de restauração' });
+            await page.click('#confirmOk');
+            await sleep(200);
+            const after = await page.eval(`JSON.stringify({
+                ids: SmartPlanner.UI.state.tasks.map(t => t.id + ':' + (t.startTime || '') + ':' + t.subtasks.length).sort(),
+                xp: SmartPlanner.UI.state.profile.totalXp,
+                a11y: SmartPlannerA11y.getPrefs(),
+                dark: document.documentElement.classList.contains('dark-theme')
+            })`);
+            assert(after === before, `dados não restaurados:\n antes ${before}\n depois ${after}`);
+            assert(!(await page.eval('SmartPlanner.UI.tour.isActive()')), 'tour continua ativo');
+
+            // Atalho P inicia; Esc antes de qualquer alteração encerra sem perguntar nada
+            await page.eval('document.activeElement && document.activeElement.blur()');
+            await page.key('p', 'KeyP', 80);
+            await waitFor(() => page.eval('SmartPlanner.UI.tour.isActive()'), { timeout: 3000, label: 'apresentação reiniciar' });
+            await page.key('Escape', 'Escape', 27);
+            await waitFor(async () => !(await page.eval('SmartPlanner.UI.tour.isActive()')), { timeout: 3000, label: 'Esc encerrar' });
+            assert(await page.eval("document.getElementById('confirmDialog').classList.contains('hidden')"), 'perguntou restauração sem alterações');
+        });
+
         await step('Tema escuro, alto contraste e daltonismo sem erros', async () => {
             await page.click('[data-action="toggleDarkMode"]');
             assert(await page.eval("document.documentElement.classList.contains('dark-theme')"), 'tema escuro não aplicado');

@@ -118,16 +118,48 @@
         { id: 'streak_3', title: 'Constância', description: 'Concluir atividades em 3 dias seguidos', xpReward: 200, icon: 'fa-calendar-check', test: (s) => s.streakDays >= 3 }
     ];
 
+    /** Bônus máximo de prazo (vence no dia da conclusão). */
+    const DEADLINE_XP_MAX = 60;
+
+    /** Dia local (meia-noite) de "YYYY-MM-DD", ISO ou Date. */
+    function toLocalMidnight(value) {
+        if (value instanceof Date) return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+        const str = String(value || '').trim();
+        const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        const d = new Date(str);
+        return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    /**
+     * Bônus de XP pelo prazo, na mesma curva do fator prazo do score (RN-01): MAX / (dias + 1).
+     * Dias contados até o prazo a partir da CONCLUSÃO (ou de hoje, para tarefas pendentes):
+     * hoje +60, amanhã +30, 2 dias +20, 6 dias +9... Prazo já vencido não ganha bônus.
+     * @param {Object} task
+     * @param {Date|string} [referenceDate]
+     * @returns {number}
+     */
+    function calculateDeadlineBonus(task, referenceDate) {
+        const deadline = toLocalMidnight(task && task.deadline);
+        const ref = toLocalMidnight(referenceDate || (task && task.completedAt) || new Date());
+        if (!deadline || !ref) return 0;
+        const days = Math.round((deadline.getTime() - ref.getTime()) / 86400000);
+        if (days < 0) return 0;
+        return Math.round(DEADLINE_XP_MAX / (days + 1));
+    }
+
     /**
      * XP POTENCIAL de uma tarefa (usado nas prévias "+X XP"), com base em:
      * - Duração estimada (0.8 XP por minuto), Importância (15/ponto), Urgência (10/ponto)
+     * - Prazo: quanto mais perto, mais XP (ver `calculateDeadlineBonus`)
      * - Subtarefas (+15 XP cada)
      * - Multiplicador de 1.2x para tarefas críticas do Quadrante Q1 (U >= 3.5 e I >= 3.5)
      *
      * @param {Object} task
-     * @returns {{ totalPotentialXp: number, earnedXp: number, baseTaskXp: number, subtaskXp: number, focusBonusXp: number }}
+     * @param {Date|string} [referenceDate] - "agora" para o bônus de prazo (padrão: conclusão ou hoje)
+     * @returns {{ totalPotentialXp: number, earnedXp: number, baseTaskXp: number, subtaskXp: number, focusBonusXp: number, deadlineBonusXp: number }}
      */
-    function calculateTaskXp(task) {
+    function calculateTaskXp(task, referenceDate) {
         const duration = Math.max(5, Number(task.duration) || 60);
         const urgency = Math.min(5, Math.max(1, Number(task.urgency) || 3));
         const importance = Math.min(5, Math.max(1, Number(task.importance) || 3));
@@ -137,7 +169,8 @@
         const isQ1 = urgency >= 3.5 && importance >= 3.5;
         const multiplier = isQ1 ? 1.2 : 1.0;
 
-        const rawBase = 30 + (duration * 0.8) + (importance * 15) + (urgency * 10);
+        const deadlineBonusXp = calculateDeadlineBonus(task, referenceDate);
+        const rawBase = 30 + (duration * 0.8) + (importance * 15) + (urgency * 10) + deadlineBonusXp;
         const baseTaskXp = Math.round(rawBase * multiplier);
 
         const totalSubtasksXp = subtasks.length * SUBTASK_XP;
@@ -152,7 +185,7 @@
             earnedXp = baseTaskXp + totalSubtasksXp + focusBonusXp;
         }
 
-        return { totalPotentialXp, earnedXp, baseTaskXp, subtaskXp: earnedSubtaskXp, focusBonusXp, isQ1 };
+        return { totalPotentialXp, earnedXp, baseTaskXp, subtaskXp: earnedSubtaskXp, focusBonusXp, deadlineBonusXp, isQ1 };
     }
 
     /**
@@ -440,6 +473,7 @@
         RANKS,
         ACHIEVEMENTS,
         calculateTaskXp,
+        calculateDeadlineBonus,
         getRankByXp,
         computeLedgerStats,
         reconcileProgress,

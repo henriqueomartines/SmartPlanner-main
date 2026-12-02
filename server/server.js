@@ -516,7 +516,7 @@ if (require.main === module) {
 
     server.listen(PORT, HOST, () => {
         console.log('==============================================================');
-        console.log('  SmartPlanner v3.1 — Agenda Inteligente Determinística');
+        console.log('  SmartPlanner v3.2 — Agenda Inteligente Determinística');
         console.log(`  Servidor Full-Stack Ativo: http://localhost:${PORT}`);
         console.log(`  Acesso restrito a:         ${HOST} (somente este computador)`);
         console.log(`  Contas cadastradas:        ${dbLayer.countUsers()}`);

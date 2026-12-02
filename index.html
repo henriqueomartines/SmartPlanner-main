@@ -87,6 +87,13 @@
                         <span id="accountBtnName" class="hidden md:inline font-semibold max-w-[8rem] truncate">Conta</span>
                     </button>
 
+                    <button type="button" id="tourStartBtn" data-action="tourStart"
+                        class="p-2 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition flex items-center gap-1"
+                        title="Apresentação guiada: mostra o sistema funcionando passo a passo (P)" aria-label="Iniciar apresentação guiada do sistema">
+                        <i class="fa-solid fa-person-chalkboard text-sm"></i>
+                        <span class="hidden lg:inline font-semibold">Apresentação</span>
+                    </button>
+
                     <button type="button" data-action="openHelpModal" aria-haspopup="dialog"
                         class="p-2 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition" title="Atalhos e Ajuda (?)" aria-label="Atalhos e ajuda">
                         <i class="fa-regular fa-circle-question"></i>
@@ -715,6 +722,7 @@
                 <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Organizar o dia</dt><dd class="font-mono-code font-bold">O</dd></div>
                 <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Captura Rápida</dt><dd class="font-mono-code font-bold">/</dd></div>
                 <div class="p-2 bg-slate-50 rounded-lg flex justify-between"><dt>Desfazer</dt><dd class="font-mono-code font-bold">Ctrl+Z</dd></div>
+                <div class="p-2 bg-slate-50 rounded-lg flex justify-between col-span-2"><dt>Apresentação guiada (→ ← avançam e voltam)</dt><dd class="font-mono-code font-bold">P</dd></div>
             </dl>
             <h3 class="font-bold text-slate-800 pt-1">Navegação acessível (padrão eMAG)</h3>
             <dl class="grid grid-cols-2 gap-2 text-slate-600">
@@ -1127,6 +1135,32 @@
         </div>
     </div>
 
+    <!-- ======================================================================= -->
+    <!-- MODO APRESENTAÇÃO (tour guiado — src/ui/tour.js)                        -->
+    <!-- ======================================================================= -->
+    <div id="tourSpotlight" class="tour-spotlight hidden" aria-hidden="true"></div>
+    <div id="tourCard" class="tour-card surface-card bg-white rounded-2xl shadow-xl border border-slate-200 p-5 space-y-3 text-sm hidden"
+        role="dialog" aria-modal="false" aria-labelledby="tourTitle" aria-describedby="tourBody">
+        <div class="flex items-center justify-between gap-2">
+            <span id="tourStepCounter" class="text-[11px] font-semibold text-slate-500">Passo 1</span>
+            <span id="tourRule" class="hidden text-[11px] font-bold font-mono-code px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70"></span>
+        </div>
+        <h2 id="tourTitle" class="font-bold text-slate-900 text-base"></h2>
+        <div id="tourBody" class="tour-body text-slate-600 leading-relaxed space-y-2" aria-live="polite"></div>
+        <div class="w-full h-1 bg-slate-100 rounded-full overflow-hidden" aria-hidden="true">
+            <div id="tourProgress" class="h-full bg-brand-600 transition-all w-0" data-progress="0"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+            <button type="button" data-action="tourExit" class="text-xs text-slate-500 hover:text-slate-800 px-2 py-1.5 rounded-lg hover:bg-slate-100">Sair (Esc)</button>
+            <div class="flex gap-2">
+                <button type="button" id="tourPrevBtn" data-action="tourPrev" class="px-3 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>Voltar
+                </button>
+                <button type="button" id="tourNextBtn" data-action="tourNext" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Próximo</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Bibliotecas e módulos (ordem importa: domínio → armazenamento → interface) -->
     <script src="vendor/chartjs/chart.umd.min.js"></script>
     <script src="src/domain/ids.js"></script>
@@ -1149,6 +1183,7 @@
     <script src="src/ui/modals.js"></script>
     <script src="src/ui/timer.js"></script>
     <script src="src/ui/auth.js"></script>
+    <script src="src/ui/tour.js"></script>
     <script src="src/ui/app.js"></script>
 </body>
 </html>

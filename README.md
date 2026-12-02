@@ -26,7 +26,7 @@ o CSS já vem compilado em `vendor/`.
 
 ```bash
 npm test          # 64 testes: regras de negócio, contas, LGPD, servidor, migração e melhorias
-npm run test:e2e  # 32 cenários no navegador real (Chrome/Edge headless)
+npm run test:e2e  # 33 cenários no navegador real (Chrome/Edge headless)
 npm run lint      # análise estática (ESLint)
 npm run test:all  # lint + testes + E2E
 ```
@@ -62,6 +62,10 @@ npm run dev          # servidor com recarga automática
 
 - **Contas de usuário**: cada pessoa com usuário e senha e a própria agenda; senha com hash scrypt, bloqueio após
   tentativas erradas, recuperação por códigos de uso único (sem e-mail), troca de senha e exclusão da conta.
+- **Modo Apresentação** (botão "Apresentação" ou tecla `P`): tour guiado em 16 passos que demonstra o sistema
+  funcionando de verdade (captura rápida, Score, subtarefas, Matriz, organização do dia, conflito, acessibilidade
+  e LGPD). Avança com `→`/`PageDown` (funciona com passador de slides) e, no final, oferece restaurar os dados
+  exatamente como estavam.
 - **Agenda por dia**: navegação entre dias, "Organizar" só afeta o dia escolhido, compromissos fixos com data.
 - **Gamificação justa**: XP registrado em um histórico de eventos no momento da conquista (editar uma
   atividade concluída não altera o XP); conquistas por dia reais ("3 no mesmo dia", "3 dias seguidos").
@@ -95,6 +99,7 @@ src/ui/                     Interface modular
   modals.js, timer.js       diálogos e cronômetro
   accessibility.js          painel de acessibilidade (carregado no <head>)
   auth.js                   tela de entrada, códigos de recuperação, "Minha conta"
+  tour.js                   modo Apresentação (tour guiado com demonstração e restauração)
 server/                     HTTP nativo + SQLite multiusuário (migração automática de bancos antigos)
   auth.js                   scrypt, sessões, códigos de recuperação, validações
   db.js                     contas, sessões e dados por conta

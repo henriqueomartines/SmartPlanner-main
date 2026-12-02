@@ -1,6 +1,6 @@
 {
   "name": "smartplanner-agenda-inteligente",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Agenda Inteligente de Produtividade Baseada em Regras Determinísticas, Time-Blocking e Matriz de Eisenhower",
   "main": "server/server.js",
   "private": true,
